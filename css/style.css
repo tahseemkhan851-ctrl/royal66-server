@@ -1,0 +1,110 @@
+.crimson-bg {
+  background: radial-gradient(circle at top, #520d13 0%, #240406 65%, #140203 100%);
+}
+
+.gold-gradient {
+  background: linear-gradient(180deg, #fff099 0%, #eab308 52%, #b45309 100%);
+}
+
+.gold-text {
+  background: linear-gradient(180deg, #fff5b8 0%, #facc15 58%, #d97706 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.active-cat {
+  background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+  color: #240406;
+  border-color: #fef08a;
+  box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45);
+}
+
+.inactive-cat {
+  background: #3b090d;
+  color: #fde68a;
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+/* 8-Slice Golden Lucky Wheel */
+.wheel-8-slices {
+  background: conic-gradient(
+    #facc15 0deg 45deg,
+    #7f1d1d 45deg 90deg,
+    #eab308 90deg 135deg,
+    #991b1b 135deg 180deg,
+    #facc15 180deg 225deg,
+    #7f1d1d 225deg 270deg,
+    #eab308 270deg 315deg,
+    #991b1b 315deg 360deg
+  );
+}
+
+.wheel-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60px;
+  margin-left: -30px;
+  margin-top: -8px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  transform: rotate(calc(var(--i) * 45deg + 22.5deg)) translateY(-76px);
+}
+
+@keyframes marquee {
+  0% { transform: translateX(40%); }
+  100% { transform: translateX(-100%); }
+}
+
+.animate-marquee {
+  animation: marquee 18s linear infinite;
+}
+
+@keyframes popWin {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.reel-pop {
+  animation: popWin 0.3s ease-out;
+}
+
+/* Floating Golden Coin Burst */
+@keyframes coinFly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.7) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(360deg);
+  }
+}
+
+.coin-particle {
+  position: fixed;
+  z-index: 60;
+  font-size: 22px;
+  pointer-events: none;
+  animation: coinFly 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Glowing Casino Cabinet Border */
+.cabinet-glow {
+  box-shadow: 0 0 25px rgba(250, 204, 21, 0.22), inset 0 0 18px rgba(0, 0, 0, 0.75);
+}
+
+.bet-chips-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  background: transparent;
+}

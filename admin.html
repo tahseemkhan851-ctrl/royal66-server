@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROYAL66 — Owner Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-[#120203] text-white min-h-screen font-sans">
+
+  <!-- ADMIN PIN LOCK SCREEN -->
+  <div id="admin-login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl crimson-bg border-2 border-amber-400 p-6 text-center space-y-4 shadow-2xl">
+      <div class="text-4xl">🛡️</div>
+      <h1 class="text-xl font-black gold-text uppercase">ROYAL66 ADMIN</h1>
+      <p class="text-xs text-amber-200/80">Owner PIN daal kar Deposit &amp; Withdrawal control kholein</p>
+      <input id="admin-pin-input" type="password" placeholder="Enter PIN (Default: 662026)" class="w-full bg-black/60 border border-amber-400/50 rounded-xl p-3 text-center text-sm font-bold text-amber-300 outline-none" />
+      <button onclick="unlockAdminPanel()" class="w-full py-3 rounded-xl gold-gradient text-[#240406] font-black text-sm shadow-lg active:scale-95">
+        UNLOCK DASHBOARD
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN DASHBOARD -->
+  <div id="admin-dashboard" class="hidden max-w-2xl mx-auto p-4 space-y-4 pb-16">
+    <div class="rounded-2xl crimson-bg border border-amber-400/50 p-4 flex items-center justify-between shadow-xl">
+      <div>
+        <h1 class="text-lg font-black gold-text">ROYAL66 OWNER PANEL</h1>
+        <p class="text-[11px] text-amber-200/75">Deposit &amp; Payout Ledger • Flag Fake UTRs • Clear Payouts</p>
+      </div>
+      <a href="app.html" target="_blank" class="px-3 py-2 rounded-xl gold-gradient text-[#240406] font-black text-xs shadow">
+        OPEN APP ↗
+      </a>
+    </div>
+
+    <!-- Summary Stats Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+      <div class="bg-[#2b0608] border border-amber-500/30 rounded-xl p-3">
+        <p class="text-[10px] text-amber-200/70">Pending UTRs</p>
+        <p id="stat-pend-dep" class="text-lg font-black text-amber-300 mt-0.5">₹0</p>
+      </div>
+      <div class="bg-[#2b0608] border border-amber-500/30 rounded-xl p-3">
+        <p class="text-[10px] text-amber-200/70">Credited / Genuine</p>
+        <p id="stat-total-rev" class="text-lg font-black text-emerald-400 mt-0.5">₹0</p>
+      </div>
+      <div class="bg-[#2b0608] border border-amber-500/30 rounded-xl p-3">
+        <p class="text-[10px] text-amber-200/70">Pending Payouts</p>
+        <p id="stat-pend-with" class="text-lg font-black text-rose-400 mt-0.5">₹0</p>
+      </div>
+      <div class="bg-[#2b0608] border border-amber-500/30 rounded-xl p-3">
+        <p class="text-[10px] text-amber-200/70">House Pool</p>
+        <p id="stat-house-pool" class="text-lg font-black text-sky-300 mt-0.5">₹500</p>
+      </div>
+    </div>
+
+    <!-- Live UPI, Telegram Alert & House Pool Settings -->
+    <div class="bg-[#2b0608] border border-amber-500/30 rounded-2xl p-4 space-y-3">
+      <h2 class="text-xs font-black text-amber-300 uppercase tracking-wider">⚙️ Payment QR, Telegram Alerts &amp; Pool Settings</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-[10px] text-amber-200/70 block mb-1">Merchant UPI ID (QR Code)</label>
+          <input id="cfg-upi-id" type="text" placeholder="9509291739-2@axl" class="w-full bg-black/50 border border-amber-400/40 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        </div>
+        <div>
+          <label class="text-[10px] text-amber-200/70 block mb-1">House Pool Reserve (₹)</label>
+          <input id="cfg-house-pool" type="number" placeholder="500" class="w-full bg-black/50 border border-amber-400/40 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        </div>
+        <div>
+          <label class="text-[10px] text-amber-200/70 block mb-1">Telegram Bot Token (Instant Alert)</label>
+          <input id="cfg-tg-token" type="text" placeholder="123456789:ABCdef..." class="w-full bg-black/50 border border-amber-400/40 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        </div>
+        <div>
+          <label class="text-[10px] text-amber-200/70 block mb-1">Your Telegram Chat ID</label>
+          <input id="cfg-tg-chatid" type="text" placeholder="987654321" class="w-full bg-black/50 border border-amber-400/40 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        </div>
+      </div>
+      <button onclick="saveAdminConfig()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow">
+        SAVE SETTINGS
+      </button>
+    </div>
+
+    <!-- Deposits Ledger -->
+    <div class="bg-[#2b0608] border border-amber-500/30 rounded-2xl p-4 space-y-2.5">
+      <div class="flex justify-between items-center">
+        <h2 class="text-xs font-black text-amber-300 uppercase tracking-wider">📥 Deposits Ledger</h2>
+        <button onclick="renderAdminDashboard()" class="text-[10px] bg-black/50 px-2.5 py-1 rounded-lg border border-amber-400/30 text-amber-200">🔄 Refresh</button>
+      </div>
+      <div id="admin-deposits-list" class="space-y-2 text-xs"></div>
+    </div>
+
+    <!-- Bank Withdrawal Requests -->
+    <div class="bg-[#2b0608] border border-amber-500/30 rounded-2xl p-4 space-y-2.5">
+      <h2 class="text-xs font-black text-amber-300 uppercase tracking-wider">📤 Bank Withdrawal Requests</h2>
+      <div id="admin-withdrawals-list" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER_PIN = "662026";
+
+    function unlockAdminPanel() {
+      const val = document.getElementById("admin-pin-input").value.trim();
+      if (val !== OWNER_PIN) return alert("Galat PIN! Default PIN 662026 dalein.");
+      document.getElementById("admin-login-screen").classList.add("hidden");
+      document.getElementById("admin-dashboard").classList.remove("hidden");
+      renderAdminDashboard();
+    }
+
+    function getLedger() {
+      return JSON.parse(localStorage.getItem("royal66_admin_ledger") || '{"deposits":[],"withdrawals":[]}');
+    }
+
+    function saveLedger(ledger) {
+      localStorage.setItem("royal66_admin_ledger", JSON.stringify(ledger));
+      renderAdminDashboard();
+    }
+
+    function isPendingDeposit(status) {
+      return status === "Unverified" || status === "Pending";
+    }
+
+    function isCreditedDeposit(status) {
+      return status === "Genuine" || status === "Credited" || status === "Approved";
+    }
+
+    function renderAdminDashboard() {
+      const ledger = getLedger();
+      const state = JSON.parse(localStorage.getItem("royal66State") || "{}");
+      const cfg = JSON.parse(localStorage.getItem("royal66_admin_config") || "{}");
+
+      document.getElementById("cfg-upi-id").value = cfg.upiId || "9509291739-2@axl";
+      document.getElementById("cfg-house-pool").value = state.housePool ?? 500;
+      document.getElementById("cfg-tg-token").value = cfg.tgToken || "";
+      document.getElementById("cfg-tg-chatid").value = cfg.tgChatId || "";
+
+      const unverifiedDep = ledger.deposits
+        .filter(d => isPendingDeposit(d.status))
+        .reduce((s, d) => s + Number(d.amount || 0), 0);
+
+      const genuineRev = ledger.deposits
+        .filter(d => isCreditedDeposit(d.status))
+        .reduce((s, d) => s + Number(d.amount || 0), 0);
+
+      const pendWith = ledger.withdrawals
+        .filter(w => w.status === "Pending")
+        .reduce((s, w) => s + Number(w.amount || 0), 0);
+
+      document.getElementById("stat-pend-dep").innerText = `₹${unverifiedDep}`;
+      document.getElementById("stat-total-rev").innerText = `₹${genuineRev}`;
+      document.getElementById("stat-pend-with").innerText = `₹${pendWith}`;
+      document.getElementById("stat-house-pool").innerText = `₹${Math.round(state.housePool ?? 500)}`;
+
+      const depEl = document.getElementById("admin-deposits-list");
+      if (ledger.deposits.length === 0) {
+        depEl.innerHTML = `<p class="text-amber-200/50 text-center py-3">Abhi koi deposit entry nahi hai.</p>`;
+      } else {
+        depEl.innerHTML = ledger.deposits.map(d => {
+          const pending = isPendingDeposit(d.status);
+          const credited = isCreditedDeposit(d.status);
+          return `
+            <div class="bg-black/55 border ${pending ? 'border-amber-400' : 'border-white/10'} rounded-xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <p class="font-black text-white">₹${d.amount} <span class="text-[10px] font-normal text-amber-200/70">(${d.deviceId || "DEV"})</span></p>
+                <p class="text-[11px] font-mono text-amber-300">UTR: ${d.utr}</p>
+                <p class="text-[10px] text-amber-200/60">${d.date || ""} • Status: <strong>${d.status}</strong></p>
+              </div>
+              ${pending ? `
+                <div class="flex gap-1.5">
+                  <button onclick="decideDeposit('${d.id}', 'Genuine')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-[11px]">✓ Genuine</button>
+                  <button onclick="decideDeposit('${d.id}', 'Fake')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-black text-[11px]">🚨 Fake UTR</button>
+                </div>
+              ` : `<span class="text-[11px] font-black ${credited ? 'text-emerald-400' : 'text-rose-400'}">${d.status}</span>`}
+            </div>
+          `;
+        }).join("");
+      }
+
+      const withEl = document.getElementById("admin-withdrawals-list");
+      if (ledger.withdrawals.length === 0) {
+        withEl.innerHTML = `<p class="text-amber-200/50 text-center py-3">Abhi koi withdrawal request nahi hai.</p>`;
+      } else {
+        withEl.innerHTML = ledger.withdrawals.map(w => `
+          <div class="bg-black/55 border ${w.status === 'Pending' ? 'border-rose-400' : 'border-white/10'} rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-black text-rose-300">₹${w.amount} — ${w.name}</p>
+              <p class="text-[11px] font-mono text-amber-200">A/C: ${w.account} | IFSC: ${w.ifsc}</p>
+              <p class="text-[10px] text-amber-200/60">${w.date || ""} • ${w.deviceId || "DEV"}</p>
+            </div>
+            ${w.status === "Pending" ? `
+              <div class="flex gap-1.5">
+                <button onclick="decideWithdrawal('${w.id}', 'Paid')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-[11px]">✓ Paid</button>
+                <button onclick="decideWithdrawal('${w.id}', 'Rejected')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-black text-[11px]">↩ Refund</button>
+              </div>
+            ` : `<span class="text-[11px] font-black ${w.status === 'Paid' ? 'text-emerald-400' : 'text-amber-400'}">${w.status}</span>`}
+          </div>
+        `).join("");
+      }
+    }
+
+    function decideDeposit(id, status) {
+      const ledger = getLedger();
+      const item = ledger.deposits.find(d => d.id === id);
+      if (!item) return;
+      item.status = status;
+      item.applied = false;
+      saveLedger(ledger);
+    }
+
+    function decideWithdrawal(id, status) {
+      const ledger = getLedger();
+      const item = ledger.withdrawals.find(w => w.id === id);
+      if (!item) return;
+      item.status = status;
+      item.applied = false;
+      saveLedger(ledger);
+    }
+
+    function saveAdminConfig() {
+      const upiId = document.getElementById("cfg-upi-id").value.trim();
+      const pool = parseFloat(document.getElementById("cfg-house-pool").value);
+      const tgToken = document.getElementById("cfg-tg-token").value.trim();
+      const tgChatId = document.getElementById("cfg-tg-chatid").value.trim();
+
+      const cfg = JSON.parse(localStorage.getItem("royal66_admin_config") || "{}");
+      cfg.upiId = upiId || "9509291739-2@axl";
+      cfg.tgToken = tgToken;
+      cfg.tgChatId = tgChatId;
+      localStorage.setItem("royal66_admin_config", JSON.stringify(cfg));
+
+      if (!isNaN(pool)) {
+        const state = JSON.parse(localStorage.getItem("royal66State") || "{}");
+        state.housePool = pool;
+        localStorage.setItem("royal66State", JSON.stringify(state));
+      }
+      alert("Settings save ho gayi hain!");
+      renderAdminDashboard();
+    }
+
+    window.addEventListener("storage", renderAdminDashboard);
+  </script>
+</body>
+</html>
