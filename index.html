@@ -1,137 +1,176 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ROYAL66 — Official Download &amp; Free Bonus</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROYAL66 - OTP Login</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .login-box {
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 360px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    h2 {
+      margin-top: 0;
+      text-align: center;
+      color: #facc15;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 8px;
+      background: #facc15;
+      color: #0f172a;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    #otpSection {
+      display: none;
+      margin-top: 10px;
+    }
+    #msg {
+      margin-top: 12px;
+      font-size: 14px;
+      text-align: center;
+      color: #38bdf8;
+    }
+  </style>
 </head>
-<body class="bg-[#140203] text-white font-sans antialiased select-none">
+<body>
+  <div class="login-box">
+    <h2>ROYAL66 Login</h2>
 
-  <div class="max-w-md mx-auto min-h-screen crimson-bg flex flex-col justify-between border-x border-amber-500/25 relative pb-24">
+    <!-- Step 1: Mobile Number -->
+    <input type="tel" id="mobile" maxlength="10" placeholder="10-digit Mobile Number" />
+    <button id="sendOtpBtn" onclick="sendOtp()">Send OTP</button>
 
-    <!-- Sticky Top Install Bar -->
-    <div class="sticky top-0 z-40 bg-[#290507]/95 backdrop-blur border-b border-amber-400/40 px-3.5 py-2.5 flex items-center justify-between shadow-lg">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center font-black text-[#240406] text-base border border-amber-200 shadow">
-          R66
-        </div>
-        <div>
-          <h1 class="font-black text-sm gold-text tracking-wide leading-none">ROYAL66</h1>
-          <p class="text-[10px] text-amber-200/80 mt-0.5">Get ₹10–₹30 Instant Joining Cash</p>
-        </div>
-      </div>
-
-      <button onclick="triggerApkDownload()" class="gold-gradient text-[#240406] font-black text-xs px-4 py-2 rounded-full shadow-md animate-pulse">
-        DOWNLOAD
-      </button>
+    <!-- Step 2: OTP Verify -->
+    <div id="otpSection">
+      <input type="number" id="otp" maxlength="6" placeholder="Enter 4 ya 6-digit OTP" />
+      <button id="verifyOtpBtn" onclick="verifyOtp()">Verify & Login</button>
     </div>
 
-    <!-- Main Promo Hero -->
-    <main class="p-4 space-y-4">
-      <div class="rounded-3xl bg-gradient-to-b from-[#6e1017] via-[#45090e] to-[#260406] border-2 border-amber-400/50 p-5 text-center space-y-3 shadow-2xl relative overflow-hidden">
-        <span class="inline-block bg-amber-400 text-[#240406] text-[10px] font-black px-3 py-0.5 rounded-full uppercase tracking-wider">
-          Official Android App v2.6
-        </span>
-        <h2 class="text-2xl font-black gold-text leading-tight">
-          PLAY &amp; WIN REAL CASH INSTANTLY
-        </h2>
-        <p class="text-xs text-amber-100/90">
-          Fortune Gems 500 • Aviator • Chicken Road • Money Coming • Super Ace
-        </p>
-
-        <!-- Big Download CTA -->
-        <div class="pt-2 space-y-2.5">
-          <button onclick="triggerApkDownload()" class="w-full gold-gradient text-[#240406] font-black py-3.5 rounded-2xl text-base shadow-xl flex items-center justify-center gap-2 active:scale-95 transition">
-            <span>📲</span> DOWNLOAD ROYAL66.APK (14 MB)
-          </button>
-
-          <a href="app.html" class="block w-full bg-black/40 border border-amber-400/40 text-amber-200 font-bold py-2.5 rounded-xl text-xs hover:bg-white/5 transition">
-            🌐 Play Directly in Chrome Browser &rarr;
-          </a>
-        </div>
-
-        <div class="flex justify-center gap-4 pt-1 text-[10px] text-emerald-400 font-semibold">
-          <span>✓ 100% Safe APK</span>
-          <span>✓ Instant UPI QR</span>
-          <span>✓ Fast Bank Payout</span>
-        </div>
-      </div>
-
-      <!-- Social Channel Join Strip -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <a href="#telegram" onclick="alert('Apna Telegram Channel link yahan lagayein!')" class="bg-[#1d4ed8]/30 border border-sky-400/40 rounded-xl p-3 flex items-center gap-2.5">
-          <span class="text-2xl">✈️</span>
-          <div>
-            <p class="text-xs font-extrabold text-sky-300">Telegram Channel</p>
-            <p class="text-[10px] text-amber-100/70">Daily Promo Codes</p>
-          </div>
-        </a>
-        <a href="#whatsapp" onclick="alert('Apna WhatsApp Channel link yahan lagayein!')" class="bg-emerald-900/40 border border-emerald-400/40 rounded-xl p-3 flex items-center gap-2.5">
-          <span class="text-2xl">💬</span>
-          <div>
-            <p class="text-xs font-extrabold text-emerald-300">WhatsApp VIP</p>
-            <p class="text-[10px] text-amber-100/70">24/7 Payout Updates</p>
-          </div>
-        </a>
-      </div>
-
-      <!-- 3-Step Installation Guide -->
-      <div class="bg-[#36080b] border border-amber-500/30 rounded-2xl p-4 space-y-3">
-        <h3 class="text-xs font-black text-amber-300 uppercase tracking-wider">How to Install ROYAL66.apk</h3>
-        <div class="space-y-2.5 text-xs">
-          <div class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full gold-gradient text-[#240406] font-black text-[11px] flex items-center justify-center shrink-0">1</span>
-            <p class="text-amber-100/90">Upar <strong>DOWNLOAD</strong> button dabayein (Insta/FB se seedha Chrome khulega).</p>
-          </div>
-          <div class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full gold-gradient text-[#240406] font-black text-[11px] flex items-center justify-center shrink-0">2</span>
-            <p class="text-amber-100/90">Download complete hone par <strong>ROYAL66.apk</strong> file par tap karein.</p>
-          </div>
-          <div class="flex items-start gap-2.5">
-            <span class="w-5 h-5 rounded-full gold-gradient text-[#240406] font-black text-[11px] flex items-center justify-center shrink-0">3</span>
-            <p class="text-amber-100/90"><strong>Settings &rarr; Allow from this source</strong> on karke Install dabayein.</p>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- Sticky Bottom Download Bar -->
-    <div class="fixed bottom-0 w-full max-w-md bg-[#290507]/95 border-t border-amber-400/40 p-3 flex items-center justify-between z-40">
-      <div>
-        <p class="text-xs font-extrabold text-amber-300">ROYAL66 Official App</p>
-        <p class="text-[10px] text-amber-100/70">Claim Free ₹10–₹30 + ₹1000 Lucky Spin</p>
-      </div>
-      <button onclick="triggerApkDownload()" class="gold-gradient text-[#240406] font-black text-xs px-5 py-2.5 rounded-xl shadow">
-        INSTALL NOW
-      </button>
-    </div>
+    <div id="msg"></div>
   </div>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("src")) {
-      localStorage.setItem("royal66_ad_source", params.get("src"));
+    const API_BASE = "https://royal66-payment-server.onrender.com";
+
+    // Agar user pehle se logged in hai toh seedha app.html bhejein
+    if (localStorage.getItem("royal66_token") && localStorage.getItem("royal66_mobile")) {
+      window.location.href = "app.html";
     }
 
-    function triggerApkDownload() {
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      const isInApp = /Instagram|FBAN|FBAV/i.test(navigator.userAgent);
+    async function sendOtp() {
+      const mobile = document.getElementById("mobile").value.trim();
+      const msg = document.getElementById("msg");
+      const btn = document.getElementById("sendOtpBtn");
 
-      if (isAndroid && isInApp && window.location.protocol.startsWith("http")) {
-        const cleanPageUrl = window.location.href.replace(/^https?:\/\//, "");
-        window.location.href = `intent://${cleanPageUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+      if (!/^[6-9]\d{9}$/.test(mobile)) {
+        msg.style.color = "#f87171";
+        msg.textContent = "Sahi 10-digit mobile number dalein.";
         return;
       }
 
-      const link = document.createElement("a");
-      link.href = "apk/ROYAL66.apk";
-      link.download = "ROYAL66.apk";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      alert("Agar apk/ROYAL66.apk file abhi folder mein nahi hai, toh 'Play Directly in Chrome Browser' dabayein.");
+      btn.disabled = true;
+      msg.style.color = "#38bdf8";
+      msg.textContent = "OTP bheja ja raha hai...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/send-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mobile })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          document.getElementById("otpSection").style.display = "block";
+          msg.style.color = "#4ade80";
+          msg.textContent = "OTP bhej diya gaya hai! Neeche OTP dalein.";
+        } else {
+          msg.style.color = "#f87171";
+          msg.textContent = data.error || "OTP bhejne mein dikkat aayi.";
+        }
+      } catch (err) {
+        msg.style.color = "#f87171";
+        msg.textContent = "Server se connect nahi ho paaya.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function verifyOtp() {
+      const mobile = document.getElementById("mobile").value.trim();
+      const otp = document.getElementById("otp").value.trim();
+      const msg = document.getElementById("msg");
+      const btn = document.getElementById("verifyOtpBtn");
+
+      if (!otp) {
+        msg.style.color = "#f87171";
+        msg.textContent = "OTP dalein.";
+        return;
+      }
+
+      btn.disabled = true;
+      msg.style.color = "#38bdf8";
+      msg.textContent = "OTP check ho raha hai...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/verify-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mobile, otp })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          localStorage.setItem("royal66_mobile", mobile);
+          localStorage.setItem("royal66_token", data.token || "verified");
+          msg.style.color = "#4ade80";
+          msg.textContent = "Login safal! Game khul raha hai...";
+          window.location.href = "app.html";
+        } else {
+          msg.style.color = "#f87171";
+          msg.textContent = data.error || "Galat OTP hai.";
+        }
+      } catch (err) {
+        msg.style.color = "#f87171";
+        msg.textContent = "Verify karte waqt server error aaya.";
+      } finally {
+        btn.disabled = false;
+      }
     }
   </script>
 </body>
