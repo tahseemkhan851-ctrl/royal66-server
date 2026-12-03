@@ -763,21 +763,487 @@ function filterGames(cat) {
   renderGamesGrid();
 }
 
-function renderGamesGrid() {
-  const grid = document.getElementById("games-grid");
-  if (!grid) return;
-  const filtered = GAMES_LIST.filter(g => g.cat.includes(currentCategory));
-  grid.innerHTML = filtered.map(g => `
-    <div onclick="openGame('${g.id}')" class="rounded-xl bg-gradient-to-b ${g.color} border border-amber-400/40 p-2 flex flex-col items-center justify-between aspect-square relative overflow-hidden cursor-pointer active:scale-95 transition shadow">
-      ${g.tag ? `<span class="absolute top-1 right-1 bg-amber-400 text-[#240406] text-[8px] font-black px-1.5 rounded">${g.tag}</span>` : ""}
-      <div class="flex-1 flex items-center justify-center text-3xl drop-shadow">${g.icon}</div>
-      <p class="text-[9px] font-extrabold text-center text-white leading-tight truncate w-full bg-black/45 py-0.5 px-1 rounded">
-        ${g.name}
-      </p>
-    </div>
-  `).join("");
-}
+// ==================== FORTUNE GEMS 500 (FULL ADVANCE EDITION) ====================
+function renderFortuneGems(el) {
+  const BET_OPTIONS = [1, 2, 3, 5, 8, 10, 20, 50, 100, 200, 300, 400, 500, 700, 1000];
+  const NUDGE_MULTS = [1, 2, 3, 5, 10, 15, 20, 50, 100, 500];
+  const SYMBOLS = [
+    { id: "RUBY", glyph: "♦️", label: "RUBY", color: "text-rose-400", mult: 4.5, gemBg: "from-rose-600/35 to-red-950/80 border-rose-400/60" },
+    { id: "SAPPHIRE", glyph: "🔷", label: "BLUE", color: "text-sky-300", mult: 3.5, gemBg: "from-sky-500/35 to-blue-950/80 border-sky-400/60" },
+    { id: "EMERALD", glyph: "💚", label: "GREEN", color: "text-emerald-300", mult: 2.8, gemBg: "from-emerald-500/35 to-emerald-950/80 border-emerald-400/60" },
+    { id: "A", glyph: "A", label: "ACE", color: "text-amber-300", mult: 1.8, gemBg: "from-amber-900/45 to-black/75 border-amber-500/40" },
+    { id: "K", glyph: "K", label: "KING", color: "text-amber-200", mult: 1.5, gemBg: "from-amber-900/40 to-black/75 border-amber-500/35" },
+    { id: "Q", glyph: "Q", label: "QUEEN", color: "text-orange-200", mult: 1.3, gemBg: "from-orange-950/45 to-black/75 border-amber-500/30" },
+    { id: "J", glyph: "J", label: "JACK", color: "text-yellow-100", mult: 1.1, gemBg: "from-stone-900/60 to-black/80 border-amber-500/25" }
+  ];
 
+  let fgBet = typeof currentBet === "number" && currentBet > 0 ? currentBet : 3;
+  let extraBetMode = "OFF"; // "OFF" | "1.5X" | "8X"
+  let turboSpin = false;
+  let autoSpinActive = false;
+  let spinning = false;
+  let drawerOpen = false;
+  let nudgeOffset = 0; // -1, 0, +1 visual nudge state
+  let reelMults = [10, 500, 100]; // top, mid, bottom right-column multipliers
+  let grid = [
+    [SYMBOLS[0], SYMBOLS[2], SYMBOLS[1]],
+    [SYMBOLS[1], SYMBOLS[0], SYMBOLS[0]],
+    [SYMBOLS[4], SYMBOLS[0], SYMBOLS[1]]
+  ];
+  let lastWinAmount = 0;
+  let lastTxId = "23470-0064708-11900540";
+
+  function getEffectiveBet() {
+    if (extraBetMode === "1.5X") return +(fgBet * 1.5).toFixed(2);
+    if (extraBetMode === "8X") return +(fgBet * 8).toFixed(2);
+    return fgBet;
+  }
+
+  function fgTimer(id) {
+    return typeof registerTimer === "function" ? registerTimer(id) : id;
+  }
+
+  function fgBursts(n) {
+    if (typeof spawnCoinBurst === "function") spawnCoinBurst(n);
+  }
+
+  function fgSound(f, d, t = "triangle", v = 0.22) {
+    if (typeof window.playTone === "function") window.playTone(f, d, t, v);
+  }
+
+  function formatBal() {
+    if (window.RoyalEngine && typeof RoyalEngine.getTotalBalance === "function") {
+      return RoyalEngine.getTotalBalance().toFixed(2);
+    }
+    const elBal = document.getElementById("wallet-balance");
+    return elBal ? parseFloat(elBal.innerText || "0").toFixed(2) : "0.00";
+  }
+
+  el.innerHTML = `
+    <div class="relative rounded-2xl overflow-hidden border-2 border-amber-400/70 shadow-2xl select-none bg-gradient-to-b from-sky-500 via-amber-200/40 to-[#5c1d07] flex flex-col justify-between min-h-[540px]">
+
+      <!-- Temple & Sunlit Sky Backdrop -->
+      <div class="relative h-36 overflow-hidden shrink-0">
+        <div class="absolute inset-0 bg-gradient-to-b from-sky-600/85 via-amber-100/60 to-amber-700/70"></div>
+        <div class="absolute -left-5 -top-3 text-5xl opacity-90 pointer-events-none">🌿</div>
+        <div class="absolute -right-5 -top-3 text-5xl opacity-90 pointer-events-none">🌿</div>
+        <div class="absolute left-3 top-14 text-3xl opacity-80 pointer-events-none">🌳</div>
+        <div class="absolute right-3 top-14 text-3xl opacity-80 pointer-events-none">🌳</div>
+
+        <!-- Temple Silhouette -->
+        <div class="absolute inset-x-0 bottom-0 flex flex-col items-center pointer-events-none">
+          <div class="w-12 h-4 bg-amber-300/80 rounded-t-full border border-amber-100/70"></div>
+          <div class="w-20 h-4 bg-amber-400/75 rounded-t-md border-t border-amber-100/60"></div>
+          <div class="w-28 h-5 bg-amber-500/70 rounded-t-md border-t border-amber-100/50"></div>
+          <div class="w-36 h-8 bg-[#6b2d10]/85 border-t border-amber-300/60 flex items-center justify-center">
+            <span class="text-[9px] font-black tracking-[0.25em] text-amber-200/90">ROYAL TEMPLE</span>
+          </div>
+        </div>
+
+        <!-- Left Floating JILI-Style Drawer -->
+        <div class="absolute left-2 top-2 z-20 flex items-start gap-1.5">
+          <button type="button" onclick="window.__fgToggleDrawer()" class="bg-[#3a1204]/90 border border-amber-400/70 text-amber-300 font-black text-[10px] px-2 py-1.5 rounded-r-xl shadow">
+            ${drawerOpen ? "&lsaquo;" : "R66"}
+          </button>
+          <div id="fg-drawer-menu" class="${drawerOpen ? "flex" : "hidden"} flex-col gap-1 bg-[#240902]/95 border border-amber-400/50 p-1.5 rounded-xl shadow-xl text-[9px] font-bold text-amber-100">
+            <button type="button" onclick="window.__fgDrawerNotice('Backpack: Special cards & rewards synced!')" class="px-2 py-1 rounded bg-amber-950/70 hover:bg-amber-800/60 text-left">🎒 Backpack</button>
+            <button type="button" onclick="window.__fgDrawerNotice('Mission: Play rounds to boost Gullak & VIP!')" class="px-2 py-1 rounded bg-amber-950/70 hover:bg-amber-800/60 text-left">🎯 Mission</button>
+            <button type="button" onclick="window.__fgDrawerNotice('WIN MORE: Extra Bet unlocks higher multipliers!')" class="px-2 py-1 rounded bg-amber-950/70 hover:bg-amber-800/60 text-left">🏆 WIN MORE</button>
+            <button type="button" onclick="window.__fgDrawerNotice('Bell: 500X & EX NUDGE active on Reel 4!')" class="px-2 py-1 rounded bg-amber-950/70 hover:bg-amber-800/60 text-left">🔔 Alerts</button>
+          </div>
+        </div>
+
+        <!-- Title Banner -->
+        <div class="relative z-10 pt-2 text-center pointer-events-none">
+          <span class="inline-block bg-black/45 border border-amber-300/50 text-amber-200 text-[9px] font-extrabold tracking-widest px-2.5 py-0.5 rounded-full uppercase">
+            Volatility: 🌶️
+          </span>
+          <h2 class="text-xl font-black tracking-wide text-amber-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)] leading-tight mt-0.5">
+            FORTUNE GEMS <span class="text-amber-400">500</span>
+          </h2>
+        </div>
+      </div>
+
+      <!-- EX Extra Bets Bar -->
+      <div class="px-2.5 -mt-2 relative z-20 flex items-center justify-between gap-2">
+        <button type="button" onclick="window.__fgOpenExtraBet()" class="flex items-center gap-1.5 bg-gradient-to-r from-[#4a1406] to-[#2b0902] border border-amber-400/80 rounded-full px-2.5 py-1 shadow-lg active:scale-95 transition">
+          <span class="bg-amber-400 text-[#240406] font-black text-[9px] px-1.5 py-0.5 rounded-full">EX</span>
+          <span class="text-[10px] font-extrabold text-amber-200">Extra Bets</span>
+          <span id="fg-extrabet-pill" class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${extraBetMode === "OFF" ? "bg-black/60 text-rose-300 border border-rose-400/40" : "bg-emerald-500 text-slate-950"}">
+            ${extraBetMode}
+          </span>
+        </button>
+
+        <div id="fg-banner-msg" class="text-[10px] font-extrabold text-amber-100 bg-black/45 border border-amber-400/30 rounded-full px-2.5 py-1 truncate max-w-[195px]">
+          Match 3+ &amp; hit Reel 4 Multiplier!
+        </div>
+      </div>
+
+      <!-- Golden Slot Frame: 3x3 Gems/Royals + 4th EX NUDGE Multiplier Reel -->
+      <div class="mx-2.5 my-2 rounded-2xl bg-gradient-to-b from-amber-400 via-amber-600 to-amber-800 p-1.5 shadow-[0_0_24px_rgba(251,191,36,0.35)]">
+        <div class="rounded-xl bg-[#2a0c04] p-2 border border-amber-200/50">
+          <div class="grid grid-cols-4 gap-1.5 items-stretch">
+
+            <!-- Columns 1-3: 3x3 Main Grid -->
+            <div id="fg-main-grid" class="col-span-3 grid grid-cols-3 gap-1.5"></div>
+
+            <!-- Column 4: EX NUDGE Multiplier Reel -->
+            <div class="col-span-1 flex flex-col justify-between bg-gradient-to-b from-[#451506] via-[#260902] to-[#451506] border-2 border-amber-400/80 rounded-xl p-1 relative overflow-hidden">
+              <div class="text-center bg-gradient-to-r from-amber-400 to-yellow-200 text-[#240406] font-black text-[8px] leading-tight py-0.5 rounded shadow">
+                EX NUDGE
+              </div>
+              <div id="fg-mult-col" class="flex-1 flex flex-col justify-between py-1 gap-1"></div>
+              <div id="fg-nudge-badge" class="text-center text-[8px] font-black text-emerald-300 bg-black/50 rounded py-0.5">
+                NUDGE READY
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- WIN Readout Strip -->
+      <div class="mx-2.5 mb-1.5 bg-black/55 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center justify-between">
+        <span class="text-[10px] font-black uppercase tracking-wider text-amber-200/80">WIN</span>
+        <span id="fg-win-display" class="text-base font-black text-amber-300">₹${lastWinAmount.toFixed(2)}</span>
+      </div>
+
+      <!-- Bottom Control Deck -->
+      <div class="bg-[#240702]/95 border-t border-amber-400/40 px-2.5 pt-2 pb-2.5 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+
+          <!-- Left: Gear + Bet Selector -->
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="window.__fgDrawerNotice('Settings: Tap Turbo or Extra Bets anytime.')" class="w-9 h-9 rounded-full bg-black/50 border border-amber-400/40 flex items-center justify-center text-sm active:scale-95">
+              ⚙️
+            </button>
+            <button type="button" onclick="window.__fgOpenBetSheet()" class="bg-black/60 hover:bg-black/75 border border-amber-400/50 rounded-xl px-2.5 py-1.5 text-left active:scale-95 transition">
+              <span class="block text-[9px] text-amber-200/70 font-bold leading-none">Bet</span>
+              <span id="fg-bet-val" class="text-xs font-black text-amber-300">₹${getEffectiveBet()}</span>
+            </button>
+          </div>
+
+          <!-- Center: Big Golden Spin Button -->
+          <div class="relative flex items-center justify-center -mt-3">
+            <button id="fg-spin-btn" type="button" onclick="window.__fgSpinOnce()" class="w-16 h-16 rounded-full gold-gradient border-4 border-amber-100 shadow-[0_0_20px_rgba(251,191,36,0.75)] flex flex-col items-center justify-center text-[#240406] font-black active:scale-95 transition">
+              <span class="text-xl leading-none">⟳</span>
+              <span class="text-[8px] tracking-wider uppercase mt-0.5">SPIN</span>
+            </button>
+          </div>
+
+          <!-- Right: Autoplay + Turbo Toggle -->
+          <div class="flex items-center gap-1.5">
+            <button id="fg-auto-btn" type="button" onclick="window.__fgToggleAuto()" class="w-9 h-9 rounded-full bg-black/50 border border-amber-400/40 flex items-center justify-center text-xs font-black text-amber-200 active:scale-95">
+              ▶
+            </button>
+            <button id="fg-turbo-btn" type="button" onclick="window.__fgToggleTurbo()" class="w-9 h-9 rounded-full ${turboSpin ? "bg-amber-400 text-[#240406] border-amber-100" : "bg-black/50 text-amber-300 border-amber-400/40"} border flex items-center justify-center text-sm font-black active:scale-95">
+              ⚡
+            </button>
+          </div>
+        </div>
+
+        <!-- Status & Balance Footer Strip -->
+        <div class="flex items-center justify-between text-[10px] font-bold text-amber-200/85 px-1">
+          <div class="flex items-center gap-2">
+            <span class="bg-amber-500/20 border border-amber-400/30 text-amber-300 px-1.5 py-0.5 rounded text-[9px] font-black">LV0</span>
+            <span>Balance <strong id="fg-bal-val" class="text-amber-300">₹${formatBal()}</strong></span>
+          </div>
+          <span id="fg-turbo-hint" class="text-[9px] text-amber-100/70">${turboSpin ? "Turbo ON" : "Press turbo spin"}</span>
+        </div>
+
+        <div class="text-[8px] font-mono text-amber-200/45 text-right px-1">
+          Transaction <span id="fg-tx-id">${lastTxId}</span>
+        </div>
+      </div>
+
+      <!-- EX EXTRA BETS MODAL -->
+      <div id="fg-extrabet-modal" class="hidden absolute inset-0 z-30 bg-black/80 backdrop-blur-[2px] flex items-center justify-center p-3">
+        <div class="w-full max-w-xs rounded-2xl bg-gradient-to-b from-[#4a1806] to-[#230902] border-2 border-amber-400 p-3.5 space-y-3 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-amber-400/30 pb-2">
+            <h3 class="text-sm font-black gold-text uppercase tracking-wider">EX EXTRA BET</h3>
+            <button type="button" onclick="window.__fgCloseModals()" class="text-amber-200 text-xl leading-none">&times;</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <button id="fg-mode-15x" type="button" onclick="window.__fgSelectExtraMode('1.5X')" class="rounded-xl p-2 border text-left transition ${extraBetMode === "1.5X" ? "bg-amber-500/30 border-amber-300" : "bg-black/45 border-amber-500/30"}">
+              <p class="text-[10px] text-amber-100/85 leading-snug">Bet 1.5x for 2x or higher win multiplier &amp; higher chances.</p>
+              <div class="mt-2 py-1 rounded-lg bg-amber-400 text-[#240406] font-black text-xs text-center">1.5X</div>
+            </button>
+
+            <button id="fg-mode-8x" type="button" onclick="window.__fgSelectExtraMode('8X')" class="rounded-xl p-2 border text-left transition ${extraBetMode === "8X" ? "bg-amber-500/30 border-amber-300" : "bg-black/45 border-amber-500/30"}">
+              <p class="text-[10px] text-amber-100/85 leading-snug">Bet 8x for 10x or higher win multiplier &amp; higher chances.</p>
+              <div class="mt-2 py-1 rounded-lg bg-amber-400 text-[#240406] font-black text-xs text-center">8X</div>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-center gap-3 bg-black/50 rounded-xl py-2 border border-amber-500/30">
+            <button type="button" onclick="window.__fgStepBaseBet(-1)" class="w-7 h-7 rounded-lg bg-amber-950 border border-amber-400/50 text-amber-300 font-black">-</button>
+            <div class="text-center">
+              <span class="block text-[9px] text-amber-200/70 uppercase">Base Bet</span>
+              <span id="fg-modal-base-bet" class="text-xs font-black text-amber-300">₹${fgBet}</span>
+            </div>
+            <button type="button" onclick="window.__fgStepBaseBet(1)" class="w-7 h-7 rounded-lg bg-amber-950 border border-amber-400/50 text-amber-300 font-black">+</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="window.__fgSelectExtraMode('OFF')" class="py-2 rounded-xl bg-black/50 border border-amber-500/30 text-amber-200 font-bold text-xs">
+              Reset (OFF)
+            </button>
+            <button type="button" onclick="window.__fgCloseModals()" class="py-2 rounded-xl gold-gradient text-[#240406] font-black text-xs shadow">
+              Confirm
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BET AMOUNT PICKER GRID MODAL -->
+      <div id="fg-bet-modal" class="hidden absolute inset-0 z-30 bg-black/80 backdrop-blur-[2px] flex items-end justify-center p-2.5">
+        <div class="w-full rounded-2xl bg-[#260902] border-2 border-amber-400 p-3 space-y-2.5 shadow-2xl">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-amber-300 uppercase">Select Bet Amount</span>
+            <button type="button" onclick="window.__fgCloseModals()" class="text-amber-200 text-xl leading-none">&times;</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 max-h-48 overflow-y-auto">
+            ${BET_OPTIONS.map(amt => `
+              <button type="button" onclick="window.__fgPickBet(${amt})" class="py-2 rounded-xl font-black text-xs border transition ${fgBet === amt ? "gold-gradient text-[#240406] border-white" : "bg-black/50 text-amber-200 border-amber-500/30 hover:border-amber-400"}">
+                ₹${amt.toLocaleString("en-IN")}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  `;
+
+  function renderGridAndReel(highlightWin = false) {
+    const gridEl = document.getElementById("fg-main-grid");
+    const multEl = document.getElementById("fg-mult-col");
+    if (!gridEl || !multEl) return;
+
+    let cellsHtml = "";
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const sym = grid[r][c];
+        const winRow = highlightWin && r === 1;
+        cellsHtml += `
+          <div class="h-14 rounded-xl bg-gradient-to-b ${sym.gemBg} border ${winRow ? "border-amber-200 ring-2 ring-amber-300/80 scale-[1.02]" : ""} flex flex-col items-center justify-center shadow-inner transition-transform duration-150">
+            <span class="text-2xl font-black ${sym.color} leading-none drop-shadow">${sym.glyph}</span>
+            <span class="text-[8px] font-bold text-amber-100/75 mt-0.5">${sym.label}</span>
+          </div>
+        `;
+      }
+    }
+    gridEl.innerHTML = cellsHtml;
+
+    const shiftClass = nudgeOffset === -1 ? "-translate-y-1" : (nudgeOffset === 1 ? "translate-y-1" : "translate-y-0");
+    multEl.innerHTML = reelMults.map((m, idx) => {
+      const isActive = idx === 1;
+      return `
+        <div class="${shiftClass} rounded-lg py-1.5 px-1 text-center font-black transition-transform duration-200 ${isActive ? "bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-[#240406] text-xs shadow-md scale-105" : "bg-black/55 text-amber-300/85 border border-amber-500/30 text-[10px]"}">
+          ${m}x
+        </div>
+      `;
+    }).join("");
+
+    const badge = document.getElementById("fg-nudge-badge");
+    if (badge) {
+      badge.innerText = nudgeOffset !== 0 ? `NUDGE ${nudgeOffset > 0 ? "▲" : "▼"}` : "NUDGE READY";
+    }
+  }
+
+  function syncHud() {
+    const eff = getEffectiveBet();
+    const betVal = document.getElementById("fg-bet-val");
+    const modalBase = document.getElementById("fg-modal-base-bet");
+    const balVal = document.getElementById("fg-bal-val");
+    const winVal = document.getElementById("fg-win-display");
+    const pill = document.getElementById("fg-extrabet-pill");
+    const txEl = document.getElementById("fg-tx-id");
+
+    if (betVal) betVal.innerText = `₹${eff}`;
+    if (modalBase) modalBase.innerText = `₹${fgBet}`;
+    if (balVal) balVal.innerText = `₹${formatBal()}`;
+    if (winVal) winVal.innerText = `₹${lastWinAmount.toFixed(2)}`;
+    if (txEl) txEl.innerText = lastTxId;
+    if (typeof window.currentBet === "number") window.currentBet = eff;
+
+    if (pill) {
+      pill.innerText = extraBetMode;
+      pill.className = extraBetMode === "OFF"
+        ? "text-[9px] font-black px-1.5 py-0.5 rounded-full bg-black/60 text-rose-300 border border-rose-400/40"
+        : "text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950";
+    }
+  }
+
+  window.__fgToggleDrawer = () => {
+    drawerOpen = !drawerOpen;
+    const menu = document.getElementById("fg-drawer-menu");
+    if (menu) menu.classList.toggle("hidden", !drawerOpen);
+    fgSound(540, 0.05, "sine", 0.15);
+  };
+
+  window.__fgDrawerNotice = (msg) => {
+    const b = document.getElementById("fg-banner-msg");
+    if (b) b.innerText = msg;
+    fgSound(620, 0.06, "triangle", 0.16);
+  };
+
+  window.__fgOpenExtraBet = () => {
+    if (spinning) return;
+    document.getElementById("fg-extrabet-modal")?.classList.remove("hidden");
+  };
+
+  window.__fgOpenBetSheet = () => {
+    if (spinning) return;
+    document.getElementById("fg-bet-modal")?.classList.remove("hidden");
+  };
+
+  window.__fgCloseModals = () => {
+    document.getElementById("fg-extrabet-modal")?.classList.add("hidden");
+    document.getElementById("fg-bet-modal")?.classList.add("hidden");
+    syncHud();
+  };
+
+  window.__fgStepBaseBet = (delta) => {
+    const idx = BET_OPTIONS.indexOf(fgBet);
+    const nextIdx = Math.max(0, Math.min(BET_OPTIONS.length - 1, (idx === -1 ? 2 : idx) + delta));
+    fgBet = BET_OPTIONS[nextIdx];
+    syncHud();
+    fgSound(580, 0.04, "sine", 0.14);
+  };
+
+  window.__fgPickBet = (amt) => {
+    fgBet = amt;
+    window.__fgCloseModals();
+    fgSound(640, 0.05, "triangle", 0.16);
+  };
+
+  window.__fgSelectExtraMode = (mode) => {
+    extraBetMode = mode;
+    const m15 = document.getElementById("fg-mode-15x");
+    const m8 = document.getElementById("fg-mode-8x");
+    if (m15) m15.className = mode === "1.5X" ? "rounded-xl p-2 border text-left transition bg-amber-500/30 border-amber-300" : "rounded-xl p-2 border text-left transition bg-black/45 border-amber-500/30";
+    if (m8) m8.className = mode === "8X" ? "rounded-xl p-2 border text-left transition bg-amber-500/30 border-amber-300" : "rounded-xl p-2 border text-left transition bg-black/45 border-amber-500/30";
+    syncHud();
+    fgSound(680, 0.06, "triangle", 0.18);
+  };
+
+  window.__fgToggleTurbo = () => {
+    turboSpin = !turboSpin;
+    const tBtn = document.getElementById("fg-turbo-btn");
+    const hint = document.getElementById("fg-turbo-hint");
+    if (tBtn) {
+      tBtn.className = turboSpin
+        ? "w-9 h-9 rounded-full bg-amber-400 text-[#240406] border-amber-100 border flex items-center justify-center text-sm font-black active:scale-95"
+        : "w-9 h-9 rounded-full bg-black/50 text-amber-300 border-amber-400/40 border flex items-center justify-center text-sm font-black active:scale-95";
+    }
+    if (hint) hint.innerText = turboSpin ? "Turbo ON" : "Press turbo spin";
+    fgSound(turboSpin ? 760 : 420, 0.05, "sine", 0.15);
+  };
+
+  window.__fgToggleAuto = () => {
+    autoSpinActive = !autoSpinActive;
+    const aBtn = document.getElementById("fg-auto-btn");
+    const banner = document.getElementById("fg-banner-msg");
+    if (aBtn) aBtn.innerText = autoSpinActive ? "■" : "▶";
+    if (banner) banner.innerText = autoSpinActive ? "Auto Spin Active (Tap ■ to stop)" : "Auto Spin Stopped";
+    if (autoSpinActive && !spinning) {
+      window.__fgSpinOnce();
+    }
+  };
+
+  window.__fgSpinOnce = () => {
+    if (spinning) return;
+    const stake = getEffectiveBet();
+
+    if (window.RoyalEngine && typeof RoyalEngine.placeBet === "function") {
+      if (!RoyalEngine.placeBet(stake)) {
+        autoSpinActive = false;
+        const aBtn = document.getElementById("fg-auto-btn");
+        if (aBtn) aBtn.innerText = "▶";
+        return;
+      }
+    }
+
+    spinning = true;
+    lastWinAmount = 0;
+    lastTxId = `${Math.floor(10000 + Math.random() * 89999)}-${Math.floor(1000000 + Math.random() * 8999999)}-${Math.floor(10000000 + Math.random() * 89999999)}`;
+    syncHud();
+    fgSound(460, 0.07, "triangle", 0.2);
+
+    const banner = document.getElementById("fg-banner-msg");
+    if (banner) banner.innerText = "Reels & EX Nudge spinning...";
+
+    const outcome = (window.RoyalEngine && typeof RoyalEngine.decideOutcome === "function")
+      ? RoyalEngine.decideOutcome(stake, { minMult: extraBetMode === "8X" ? 2.0 : 1.35, maxMult: extraBetMode === "8X" ? 12.0 : 5.0 })
+      : { isWin: Math.random() < 0.35, multiplier: 1.8, winAmount: +(stake * 1.8).toFixed(2) };
+
+    const ticks = turboSpin ? 3 : 7;
+    const intervalMs = turboSpin ? 45 : 75;
+    let step = 0;
+
+    const spinLoop = fgTimer(setInterval(() => {
+      step++;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          grid[r][c] = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+        }
+      }
+      nudgeOffset = (step % 3) - 1;
+      reelMults = [
+        NUDGE_MULTS[Math.floor(Math.random() * NUDGE_MULTS.length)],
+        NUDGE_MULTS[Math.floor(Math.random() * NUDGE_MULTS.length)],
+        NUDGE_MULTS[Math.floor(Math.random() * NUDGE_MULTS.length)]
+      ];
+      renderGridAndReel(false);
+
+      if (step >= ticks) {
+        clearInterval(spinLoop);
+        nudgeOffset = 0;
+
+        if (outcome.isWin) {
+          const winSym = extraBetMode === "8X" ? SYMBOLS[0] : (Math.random() < 0.5 ? SYMBOLS[0] : SYMBOLS[1]);
+          grid[1] = [winSym, winSym, winSym];
+          const hitMult = Math.max(1, +(outcome.multiplier || 1.5).toFixed(2));
+          const midReelMult = extraBetMode === "8X" ? Math.max(10, Math.round(hitMult)) : Math.max(2, Math.round(hitMult));
+          reelMults = [1, midReelMult, 5];
+
+          const payout = +(outcome.winAmount || stake * hitMult).toFixed(2);
+          lastWinAmount = payout;
+
+          if (window.RoyalEngine && typeof RoyalEngine.creditWin === "function") {
+            RoyalEngine.creditWin(payout, "Fortune Gems 500", payout >= stake * 3);
+          }
+          fgBursts(18);
+          renderGridAndReel(true);
+          syncHud();
+          if (banner) banner.innerText = `💎 FORTUNE HIT! +₹${payout.toFixed(2)} (${midReelMult}x)`;
+        } else {
+          if (grid[1][0].id === grid[1][1].id && grid[1][1].id === grid[1][2].id) {
+            grid[1][2] = SYMBOLS[6];
+          }
+          reelMults = [1, 1, 2];
+          lastWinAmount = 0;
+          fgSound(150, 0.2, "sawtooth", 0.22);
+          renderGridAndReel(false);
+          syncHud();
+          if (banner) banner.innerText = "No payline match — Spin again!";
+        }
+
+        spinning = false;
+        if (autoSpinActive) {
+          fgTimer(setTimeout(() => {
+            if (autoSpinActive && !spinning) window.__fgSpinOnce();
+          }, turboSpin ? 220 : 520));
+        }
+      }
+    }, intervalMs));
+  };
+
+  renderGridAndReel(false);
+  syncHud();
+}
 function getActiveUpiId() {
   const cfg = JSON.parse(localStorage.getItem("royal66_admin_config") || "{}");
   return cfg.upiId || MERCHANT_UPI_ID;
