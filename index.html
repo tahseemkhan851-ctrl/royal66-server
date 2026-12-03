@@ -55,6 +55,26 @@
       opacity: 0.6;
       cursor: not-allowed;
     }
+    .apk-download-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-top: 14px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 15px;
+      text-align: center;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+    .apk-note {
+      margin-top: 6px;
+      font-size: 12px;
+      text-align: center;
+      color: #94a3b8;
+    }
     #otpSection {
       display: none;
       margin-top: 10px;
@@ -80,6 +100,16 @@
       <input type="number" id="otp" maxlength="6" placeholder="Enter 4 ya 6-digit OTP" />
       <button id="verifyOtpBtn" onclick="verifyOtp()">Verify & Login</button>
     </div>
+
+    <!-- APK Download Button -->
+    <a
+      class="apk-download-btn"
+      href="https://raw.githubusercontent.com/tahseemkhan851-ctrl/royal66-server/main/app-release.apk"
+      download="app-release.apk"
+    >
+      Download ROYAL66 App (APK)
+    </a>
+    <div class="apk-note">Android App (.apk) direct download</div>
 
     <div id="msg"></div>
   </div>
