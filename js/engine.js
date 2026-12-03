@@ -773,6 +773,153 @@ function getGameVisualMeta(game) {
   const primaryCat = Array.isArray(game.cat) ? (game.cat.find(c => c !== "HOT") || game.cat[0] || "HOT") : "HOT";
   return catStyle[primaryCat] || catStyle.HOT;
 }
+function getGameCardArtwork(game) {
+  const artMap = {
+    fortunegems: {
+      bg: "radial-gradient(circle at 50% 25%, #fde047 0%, #b45309 42%, #450a0a 100%)",
+      frame: "border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.45)]",
+      badge: "bg-gradient-to-r from-amber-300 to-yellow-500 text-[#240406]",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]">
+        <defs>
+          <linearGradient id="fgCrown" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+          <linearGradient id="fgRuby" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="45%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></linearGradient>
+        </defs>
+        <path d="M26 24 L34 10 L50 20 L66 10 L74 24 Z" fill="url(#fgCrown)" stroke="#fff" stroke-width="1.2"/>
+        <polygon points="50,22 72,38 50,64 28,38" fill="url(#fgRuby)" stroke="#fde047" stroke-width="2"/>
+        <polygon points="50,22 61,38 50,64 39,38" fill="rgba(255,255,255,0.22)"/>
+        <polygon points="22,42 32,34 36,48 26,56" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/>
+        <polygon points="78,42 68,34 64,48 74,56" fill="#34d399" stroke="#d1fae5" stroke-width="1"/>
+      </svg>`,
+      titleTop: "FORTUNE",
+      titleMain: "GEMS 500"
+    },
+    aviator: {
+      bg: "radial-gradient(circle at 70% 25%, #fb7185 0%, #881337 45%, #090d16 100%)",
+      frame: "border-rose-400 shadow-[0_0_16px_rgba(244,63,94,0.45)]",
+      badge: "bg-rose-600 text-white",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
+        <path d="M10 58 Q45 54 82 22" fill="none" stroke="#ff1e42" stroke-width="4" stroke-linecap="round"/>
+        <path d="M10 58 Q45 54 82 22 L82 62 L10 62 Z" fill="rgba(244,63,94,0.28)"/>
+        <g transform="translate(74,24) rotate(-24)">
+          <path d="M-18,0 L12,-5 L18,0 L12,5 L-18,3 L-22,9 L-24,0 L-22,-9 Z" fill="#ef4444" stroke="#fecdd3" stroke-width="1"/>
+          <ellipse cx="4" cy="-2" rx="5" ry="2" fill="#bae6fd"/>
+          <line x1="19" y1="-8" x2="19" y2="8" stroke="#fde047" stroke-width="2.5"/>
+        </g>
+      </svg>`,
+      titleTop: "CRASH",
+      titleMain: "AVIATOR"
+    },
+    chickenroad: {
+      bg: "radial-gradient(circle at 50% 20%, #fbbf24 0%, #9a3412 50%, #1c1917 100%)",
+      frame: "border-orange-300 shadow-[0_0_16px_rgba(251,146,60,0.45)]",
+      badge: "bg-orange-500 text-white",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
+        <rect x="14" y="48" width="72" height="14" rx="5" fill="#292524" stroke="#facc15" stroke-width="1.5"/>
+        <line x1="26" y1="55" x2="38" y2="55" stroke="#fde047" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="62" y1="55" x2="74" y2="55" stroke="#fde047" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle cx="50" cy="34" r="16" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+        <path d="M45 18 C46 11, 51 11, 50 18 C53 11, 57 12, 54 19 Z" fill="#ef4444"/>
+        <circle cx="45" cy="31" r="2.2" fill="#0f172a"/><circle cx="55" cy="31" r="2.2" fill="#0f172a"/>
+        <polygon points="46,35 54,35 50,41" fill="#f97316"/>
+      </svg>`,
+      titleTop: "HIGHWAY",
+      titleMain: "CHICKEN ROAD"
+    },
+    mines: {
+      bg: "radial-gradient(circle at 50% 25%, #34d399 0%, #065f46 48%, #090d16 100%)",
+      frame: "border-emerald-300 shadow-[0_0_16px_rgba(52,211,153,0.45)]",
+      badge: "bg-emerald-400 text-[#052e16]",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
+        <polygon points="36,20 52,32 36,52 20,32" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+        <circle cx="64" cy="40" r="15" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+        <path d="M72 27 Q79 18 85 21" fill="none" stroke="#facc15" stroke-width="2.5"/>
+        <circle cx="86" cy="21" r="3.5" fill="#f97316"/>
+      </svg>`,
+      titleTop: "VAULT",
+      titleMain: "MINES ROYALE"
+    },
+    dragonboat: {
+      bg: "radial-gradient(circle at 50% 20%, #f87171 0%, #991b1b 48%, #1e1b4b 100%)",
+      frame: "border-amber-300 shadow-[0_0_14px_rgba(248,113,113,0.4)]",
+      badge: "bg-red-600 text-white",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full">
+        <path d="M16 46 Q50 58 84 46 L76 56 Q50 64 24 56 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/>
+        <path d="M26 44 C30 22, 54 18, 66 30 C72 24, 78 28, 74 36 C68 42, 44 44, 26 44 Z" fill="#ef4444" stroke="#fde047" stroke-width="1.5"/>
+        <circle cx="66" cy="30" r="2.2" fill="#fef08a"/>
+      </svg>`,
+      titleTop: "RIVER",
+      titleMain: "DRAGON BOAT"
+    },
+    ufocrash: {
+      bg: "radial-gradient(circle at 50% 25%, #818cf8 0%, #3730a3 50%, #090518 100%)",
+      frame: "border-indigo-300 shadow-[0_0_14px_rgba(129,140,248,0.45)]",
+      badge: "bg-indigo-500 text-white",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full">
+        <polygon points="38,40 62,40 74,64 26,64" fill="rgba(56,189,248,0.28)"/>
+        <path d="M36 32 C36 20, 64 20, 64 32 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+        <ellipse cx="50" cy="35" rx="28" ry="8" fill="#cbd5e1" stroke="#facc15" stroke-width="1.8"/>
+      </svg>`,
+      titleTop: "ALIEN",
+      titleMain: "UFO CRASH"
+    },
+    speedboat: {
+      bg: "radial-gradient(circle at 50% 25%, #38bdf8 0%, #0369a1 50%, #082f49 100%)",
+      frame: "border-sky-300 shadow-[0_0_14px_rgba(56,189,248,0.45)]",
+      badge: "bg-sky-400 text-slate-950",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full">
+        <path d="M12 54 Q32 48 52 54 T90 54" fill="none" stroke="#bae6fd" stroke-width="2.5"/>
+        <polygon points="20,44 72,44 86,34 44,32 24,38" fill="#facc15" stroke="#ffffff" stroke-width="1.5"/>
+        <polygon points="44,32 62,32 54,24 40,26" fill="#0f172a"/>
+      </svg>`,
+      titleTop: "TURBO",
+      titleMain: "SPEED BOAT X"
+    }
+  };
+
+  if (artMap[game.id]) return artMap[game.id];
+
+  const primaryCat = Array.isArray(game.cat) ? (game.cat.find(c => c !== "HOT") || game.cat[0] || "HOT") : "HOT";
+  const presets = {
+    SLOT: {
+      bg: "radial-gradient(circle at 50% 22%, #fbbf24 0%, #991b1b 52%, #240406 100%)",
+      frame: "border-amber-300 shadow-[0_0_14px_rgba(251,191,36,0.4)]",
+      badge: "bg-gradient-to-r from-amber-300 to-yellow-500 text-[#240406]",
+      titleTop: "ROYAL SLOT"
+    },
+    CRASH: {
+      bg: "radial-gradient(circle at 50% 22%, #f43f5e 0%, #4c0519 52%, #090d16 100%)",
+      frame: "border-rose-400 shadow-[0_0_14px_rgba(244,63,94,0.4)]",
+      badge: "bg-rose-600 text-white",
+      titleTop: "MULTIPLIER"
+    },
+    CARDS: {
+      bg: "radial-gradient(circle at 50% 22%, #10b981 0%, #064e3b 52%, #052e16 100%)",
+      frame: "border-emerald-300 shadow-[0_0_14px_rgba(16,185,129,0.4)]",
+      badge: "bg-emerald-400 text-[#052e16]",
+      titleTop: "VIP TABLE"
+    },
+    HOT: {
+      bg: "radial-gradient(circle at 50% 22%, #f59e0b 0%, #7f1d1d 52%, #1f0406 100%)",
+      frame: "border-amber-300 shadow-[0_0_14px_rgba(245,158,11,0.4)]",
+      badge: "bg-amber-400 text-[#240406]",
+      titleTop: "HOT GAME"
+    }
+  };
+
+  const p = presets[primaryCat] || presets.HOT;
+  return {
+    bg: p.bg,
+    frame: p.frame,
+    badge: p.badge,
+    titleTop: p.titleTop,
+    titleMain: game.name.toUpperCase(),
+    svg: `
+      <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-200/25 to-black/50 border border-amber-300/60 flex items-center justify-center shadow-[0_6px_14px_rgba(0,0,0,0.65)]">
+        <span class="text-3xl drop-shadow-[0_3px_6px_rgba(0,0,0,0.85)]">${game.icon}</span>
+      </div>
+    `
+  };
+}
 
 function renderGamesGrid() {
   const grid = document.getElementById("games-grid");
@@ -780,27 +927,33 @@ function renderGamesGrid() {
   const filtered = GAMES_LIST.filter(g => Array.isArray(g.cat) && g.cat.includes(currentCategory));
 
   grid.innerHTML = filtered.map(g => {
-    const meta = getGameVisualMeta(g);
+    const art = getGameCardArtwork(g);
     return `
-      <div onclick="openGame('${g.id}')" class="group rounded-2xl bg-gradient-to-b ${g.color || "from-amber-600 to-red-950"} border border-amber-400/50 ${meta.ring} p-1.5 flex flex-col justify-between aspect-square relative overflow-hidden cursor-pointer active:scale-95 transition shadow-lg">
+      <div onclick="openGame('${g.id}')" style="background: ${art.bg};" class="group rounded-2xl border-2 ${art.frame} p-1.5 flex flex-col justify-between aspect-square relative overflow-hidden cursor-pointer active:scale-95 transition-transform duration-150">
+        <!-- Glossy Top Highlight -->
+        <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent pointer-events-none"></div>
+
+        <!-- Top Provider & Feature Tag -->
         <div class="flex items-center justify-between gap-1 z-10">
-          <span class="text-[11px] bg-black/45 px-1.5 py-0.5 rounded-md border border-white/15">${meta.corner}</span>
-          ${g.tag ? `<span class="${meta.badgeBg} text-[8px] font-black px-1.5 py-0.5 rounded-md shadow">${g.tag}</span>` : ""}
+          <span class="bg-black/65 border border-amber-400/50 text-amber-300 text-[7px] font-black tracking-wider px-1.5 py-0.5 rounded">R66</span>
+          ${g.tag ? `<span class="${art.badge} text-[8px] font-black px-1.5 py-0.5 rounded shadow uppercase">${g.tag}</span>` : ""}
         </div>
 
-        <div class="flex-1 flex flex-col items-center justify-center z-10 my-0.5">
-          <div class="w-11 h-11 rounded-2xl bg-black/35 border border-amber-300/45 flex items-center justify-center text-2xl shadow-inner group-hover:scale-105 transition">
-            ${g.icon}
-          </div>
+        <!-- Custom Layered Artwork -->
+        <div class="flex-1 flex items-center justify-center z-10 px-1 my-0.5 group-hover:scale-105 transition-transform">
+          ${art.svg}
         </div>
 
-        <p class="z-10 text-[9px] font-black text-center text-amber-100 leading-tight truncate w-full bg-black/65 border border-amber-400/20 py-1 px-1 rounded-lg">
-          ${g.name}
-        </p>
+        <!-- 3D Styled Metallic Game Title Plate -->
+        <div class="z-10 w-full rounded-lg bg-gradient-to-b from-[#2a080b]/95 to-black/95 border border-amber-400/45 px-1 py-0.5 text-center shadow-md">
+          <span class="block text-[6.5px] font-extrabold tracking-widest text-amber-300/80 leading-none truncate">${art.titleTop}</span>
+          <span class="block text-[8.5px] font-black text-white leading-tight truncate drop-shadow">${art.titleMain}</span>
+        </div>
       </div>
     `;
   }).join("");
 }
+
 
 function getActiveUpiId() {
   const cfg = JSON.parse(localStorage.getItem("royal66_admin_config") || "{}");
