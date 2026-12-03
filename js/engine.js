@@ -763,41 +763,31 @@ function filterGames(cat) {
   renderGamesGrid();
 }
 
-function getGameVisualMeta(game) {
-  const catStyle = {
-    CRASH: { badgeBg: "bg-rose-500 text-white", ring: "ring-1 ring-rose-300/40", corner: "⚡" },
-    SLOT:  { badgeBg: "bg-amber-400 text-[#240406]", ring: "ring-1 ring-amber-200/50", corner: "👑" },
-    CARDS: { badgeBg: "bg-emerald-400 text-[#052e16]", ring: "ring-1 ring-emerald-200/50", corner: "♠️" },
-    HOT:   { badgeBg: "bg-orange-400 text-[#240406]", ring: "ring-1 ring-orange-200/50", corner: "🔥" }
-  };
-  const primaryCat = Array.isArray(game.cat) ? (game.cat.find(c => c !== "HOT") || game.cat[0] || "HOT") : "HOT";
-  return catStyle[primaryCat] || catStyle.HOT;
-}
 function getGameCardArtwork(game) {
   const artMap = {
     fortunegems: {
-      bg: "radial-gradient(circle at 50% 25%, #fde047 0%, #b45309 42%, #450a0a 100%)",
-      frame: "border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.45)]",
-      badge: "bg-gradient-to-r from-amber-300 to-yellow-500 text-[#240406]",
-      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.75)]">
+      bg: "radial-gradient(circle at 50% 22%, #fef08a 0%, #b45309 42%, #3b070c 100%)",
+      frame: "border-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.5)]",
+      badge: "bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 text-[#240406]",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
         <defs>
-          <linearGradient id="fgCrown" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
-          <linearGradient id="fgRuby" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="45%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></linearGradient>
+          <linearGradient id="fgCrown2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+          <linearGradient id="fgRuby2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="45%" stop-color="#e11d48"/><stop offset="100%" stop-color="#881337"/></linearGradient>
         </defs>
-        <path d="M26 24 L34 10 L50 20 L66 10 L74 24 Z" fill="url(#fgCrown)" stroke="#fff" stroke-width="1.2"/>
-        <polygon points="50,22 72,38 50,64 28,38" fill="url(#fgRuby)" stroke="#fde047" stroke-width="2"/>
+        <path d="M26 24 L34 9 L50 20 L66 9 L74 24 Z" fill="url(#fgCrown2)" stroke="#fff" stroke-width="1.2"/>
+        <polygon points="50,22 72,38 50,64 28,38" fill="url(#fgRuby2)" stroke="#fde047" stroke-width="2"/>
         <polygon points="50,22 61,38 50,64 39,38" fill="rgba(255,255,255,0.22)"/>
         <polygon points="22,42 32,34 36,48 26,56" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1"/>
         <polygon points="78,42 68,34 64,48 74,56" fill="#34d399" stroke="#d1fae5" stroke-width="1"/>
       </svg>`,
-      titleTop: "FORTUNE",
-      titleMain: "GEMS 500"
+      titleTop: "GARUDA EX",
+      titleMain: "FORTUNE GEMS 500"
     },
     aviator: {
-      bg: "radial-gradient(circle at 70% 25%, #fb7185 0%, #881337 45%, #090d16 100%)",
-      frame: "border-rose-400 shadow-[0_0_16px_rgba(244,63,94,0.45)]",
+      bg: "radial-gradient(circle at 70% 24%, #fda4af 0%, #9f1239 46%, #090d16 100%)",
+      frame: "border-rose-400 shadow-[0_0_18px_rgba(244,63,94,0.5)]",
       badge: "bg-rose-600 text-white",
-      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.85)]">
         <path d="M10 58 Q45 54 82 22" fill="none" stroke="#ff1e42" stroke-width="4" stroke-linecap="round"/>
         <path d="M10 58 Q45 54 82 22 L82 62 L10 62 Z" fill="rgba(244,63,94,0.28)"/>
         <g transform="translate(74,24) rotate(-24)">
@@ -806,14 +796,14 @@ function getGameCardArtwork(game) {
           <line x1="19" y1="-8" x2="19" y2="8" stroke="#fde047" stroke-width="2.5"/>
         </g>
       </svg>`,
-      titleTop: "CRASH",
+      titleTop: "LIVE CRASH",
       titleMain: "AVIATOR"
     },
     chickenroad: {
-      bg: "radial-gradient(circle at 50% 20%, #fbbf24 0%, #9a3412 50%, #1c1917 100%)",
-      frame: "border-orange-300 shadow-[0_0_16px_rgba(251,146,60,0.45)]",
+      bg: "radial-gradient(circle at 50% 20%, #fde047 0%, #9a3412 50%, #1c1917 100%)",
+      frame: "border-orange-300 shadow-[0_0_18px_rgba(251,146,60,0.5)]",
       badge: "bg-orange-500 text-white",
-      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.85)]">
         <rect x="14" y="48" width="72" height="14" rx="5" fill="#292524" stroke="#facc15" stroke-width="1.5"/>
         <line x1="26" y1="55" x2="38" y2="55" stroke="#fde047" stroke-width="2" stroke-dasharray="4 3"/>
         <line x1="62" y1="55" x2="74" y2="55" stroke="#fde047" stroke-width="2" stroke-dasharray="4 3"/>
@@ -826,10 +816,10 @@ function getGameCardArtwork(game) {
       titleMain: "CHICKEN ROAD"
     },
     mines: {
-      bg: "radial-gradient(circle at 50% 25%, #34d399 0%, #065f46 48%, #090d16 100%)",
-      frame: "border-emerald-300 shadow-[0_0_16px_rgba(52,211,153,0.45)]",
+      bg: "radial-gradient(circle at 50% 22%, #6ee7b7 0%, #065f46 48%, #090d16 100%)",
+      frame: "border-emerald-300 shadow-[0_0_18px_rgba(52,211,153,0.5)]",
       badge: "bg-emerald-400 text-[#052e16]",
-      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full drop-shadow-[0_4px_8px_rgba(0,0,0,0.85)]">
         <polygon points="36,20 52,32 36,52 20,32" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
         <circle cx="64" cy="40" r="15" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
         <path d="M72 27 Q79 18 85 21" fill="none" stroke="#facc15" stroke-width="2.5"/>
@@ -837,6 +827,96 @@ function getGameCardArtwork(game) {
       </svg>`,
       titleTop: "VAULT",
       titleMain: "MINES ROYALE"
+    },
+    dragontiger: {
+      bg: "radial-gradient(circle at 50% 20%, #fca5a5 0%, #991b1b 50%, #1c0404 100%)",
+      frame: "border-amber-300 shadow-[0_0_16px_rgba(248,113,113,0.45)]",
+      badge: "bg-rose-600 text-white",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full">
+        <rect x="14" y="18" width="28" height="38" rx="5" fill="#9f1239" stroke="#facc15" stroke-width="1.8"/>
+        <text x="28" y="42" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900">D</text>
+        <text x="50" y="41" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">VS</text>
+        <rect x="58" y="18" width="28" height="38" rx="5" fill="#92400e" stroke="#facc15" stroke-width="1.8"/>
+        <text x="72" y="42" text-anchor="middle" fill="#fef08a" font-size="18" font-weight="900">T</text>
+      </svg>`,
+      titleTop: "VIP TABLE",
+      titleMain: "DRAGON TIGER"
+    },
+    andarbahar: {
+      bg: "radial-gradient(circle at 50% 22%, #c084fc 0%, #581c87 50%, #12041a 100%)",
+      frame: "border-purple-300 shadow-[0_0_16px_rgba(192,132,252,0.45)]",
+      badge: "bg-amber-400 text-[#240406]",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full">
+        <rect x="16" y="22" width="22" height="32" rx="4" fill="#0284c7" stroke="#bae6fd" stroke-width="1.4"/>
+        <rect x="39" y="16" width="22" height="36" rx="4" fill="#fffbeb" stroke="#facc15" stroke-width="2"/>
+        <text x="50" y="39" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="900">J♥</text>
+        <rect x="62" y="22" width="22" height="32" rx="4" fill="#be123c" stroke="#fecdd3" stroke-width="1.4"/>
+      </svg>`,
+      titleTop: "DESI CARD",
+      titleMain: "ANDAR BAHAR"
+    },
+    zeuslightning: {
+      bg: "radial-gradient(circle at 50% 20%, #7dd3fc 0%, #1d4ed8 48%, #090d16 100%)",
+      frame: "border-sky-300 shadow-[0_0_18px_rgba(125,211,252,0.5)]",
+      badge: "bg-sky-400 text-slate-950",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full">
+        <polygon points="54,10 34,40 48,40 42,64 68,32 52,32" fill="#fde047" stroke="#ffffff" stroke-width="1.5"/>
+        <circle cx="28" cy="24" r="9" fill="rgba(255,255,255,0.2)" stroke="#e0f2fe" stroke-width="1.2"/>
+        <text x="28" y="27" text-anchor="middle" fill="#fff" font-size="8" font-weight="900">1000X</text>
+      </svg>`,
+      titleTop: "OLYMPUS",
+      titleMain: "ZEUS 1000"
+    },
+    moneycoming: {
+      bg: "radial-gradient(circle at 50% 22%, #fde047 0%, #b45309 48%, #240406 100%)",
+      frame: "border-amber-300 shadow-[0_0_16px_rgba(250,204,21,0.45)]",
+      badge: "bg-emerald-400 text-[#052e16]",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full">
+        <rect x="16" y="22" width="68" height="30" rx="7" fill="#180305" stroke="#facc15" stroke-width="2"/>
+        <text x="33" y="42" text-anchor="middle" fill="#fef08a" font-size="16" font-weight="900">₹</text>
+        <text x="53" y="42" text-anchor="middle" fill="#34d399" font-size="16" font-weight="900">5X</text>
+        <text x="73" y="42" text-anchor="middle" fill="#facc15" font-size="15" font-weight="900">★</text>
+      </svg>`,
+      titleTop: "CASH REEL",
+      titleMain: "MONEY COMING"
+    },
+    superace: {
+      bg: "radial-gradient(circle at 50% 22%, #93c5fd 0%, #1e3a8a 50%, #090d16 100%)",
+      frame: "border-blue-300 shadow-[0_0_16px_rgba(147,197,253,0.45)]",
+      badge: "bg-amber-400 text-[#240406]",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full">
+        <rect x="26" y="16" width="24" height="36" rx="4" transform="rotate(-8 38 34)" fill="#ffffff" stroke="#facc15" stroke-width="1.5"/>
+        <text x="35" y="34" fill="#0f172a" font-size="13" font-weight="900">A♠</text>
+        <rect x="48" y="20" width="24" height="36" rx="4" transform="rotate(8 60 38)" fill="#fef08a" stroke="#f59e0b" stroke-width="1.8"/>
+        <text x="56" y="42" fill="#dc2626" font-size="13" font-weight="900">J♦</text>
+      </svg>`,
+      titleTop: "COMBO X10",
+      titleMain: "SUPER ACE DELUXE"
+    },
+    wingo: {
+      bg: "radial-gradient(circle at 50% 22%, #34d399 0%, #3730a3 52%, #170305 100%)",
+      frame: "border-emerald-300 shadow-[0_0_16px_rgba(52,211,153,0.45)]",
+      badge: "bg-amber-400 text-[#240406]",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full">
+        <circle cx="32" cy="38" r="13" fill="#059669" stroke="#a7f3d0" stroke-width="1.5"/>
+        <circle cx="68" cy="38" r="13" fill="#e11d48" stroke="#fecdd3" stroke-width="1.5"/>
+        <circle cx="50" cy="34" r="15" fill="#7c3aed" stroke="#fde047" stroke-width="2"/>
+        <text x="50" y="39" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">9</text>
+      </svg>`,
+      titleTop: "30S DRAW",
+      titleMain: "WINGO 30S"
+    },
+    limborocket: {
+      bg: "radial-gradient(circle at 50% 22%, #f472b6 0%, #4c1d95 50%, #090518 100%)",
+      frame: "border-fuchsia-300 shadow-[0_0_16px_rgba(244,114,182,0.45)]",
+      badge: "bg-amber-400 text-[#240406]",
+      svg: `<svg viewBox="0 0 100 72" class="w-full h-full">
+        <polygon points="50,14 62,38 50,52 38,38" fill="#f8fafc" stroke="#facc15" stroke-width="1.8"/>
+        <circle cx="50" cy="33" r="5" fill="#38bdf8"/>
+        <polygon points="44,52 56,52 50,64" fill="#f97316"/>
+      </svg>`,
+      titleTop: "TARGET 500X",
+      titleMain: "LIMBO ROCKET"
     },
     dragonboat: {
       bg: "radial-gradient(circle at 50% 20%, #f87171 0%, #991b1b 48%, #1e1b4b 100%)",
@@ -882,25 +962,25 @@ function getGameCardArtwork(game) {
   const presets = {
     SLOT: {
       bg: "radial-gradient(circle at 50% 22%, #fbbf24 0%, #991b1b 52%, #240406 100%)",
-      frame: "border-amber-300 shadow-[0_0_14px_rgba(251,191,36,0.4)]",
+      frame: "border-amber-300 shadow-[0_0_14px_rgba(251,191,36,0.42)]",
       badge: "bg-gradient-to-r from-amber-300 to-yellow-500 text-[#240406]",
       titleTop: "ROYAL SLOT"
     },
     CRASH: {
       bg: "radial-gradient(circle at 50% 22%, #f43f5e 0%, #4c0519 52%, #090d16 100%)",
-      frame: "border-rose-400 shadow-[0_0_14px_rgba(244,63,94,0.4)]",
+      frame: "border-rose-400 shadow-[0_0_14px_rgba(244,63,94,0.42)]",
       badge: "bg-rose-600 text-white",
       titleTop: "MULTIPLIER"
     },
     CARDS: {
       bg: "radial-gradient(circle at 50% 22%, #10b981 0%, #064e3b 52%, #052e16 100%)",
-      frame: "border-emerald-300 shadow-[0_0_14px_rgba(16,185,129,0.4)]",
+      frame: "border-emerald-300 shadow-[0_0_14px_rgba(16,185,129,0.42)]",
       badge: "bg-emerald-400 text-[#052e16]",
       titleTop: "VIP TABLE"
     },
     HOT: {
       bg: "radial-gradient(circle at 50% 22%, #f59e0b 0%, #7f1d1d 52%, #1f0406 100%)",
-      frame: "border-amber-300 shadow-[0_0_14px_rgba(245,158,11,0.4)]",
+      frame: "border-amber-300 shadow-[0_0_14px_rgba(245,158,11,0.42)]",
       badge: "bg-amber-400 text-[#240406]",
       titleTop: "HOT GAME"
     }
@@ -914,8 +994,8 @@ function getGameCardArtwork(game) {
     titleTop: p.titleTop,
     titleMain: game.name.toUpperCase(),
     svg: `
-      <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-200/25 to-black/50 border border-amber-300/60 flex items-center justify-center shadow-[0_6px_14px_rgba(0,0,0,0.65)]">
-        <span class="text-3xl drop-shadow-[0_3px_6px_rgba(0,0,0,0.85)]">${game.icon}</span>
+      <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-200/30 via-black/35 to-black/70 border border-amber-300/70 flex items-center justify-center shadow-[0_6px_14px_rgba(0,0,0,0.7)] ring-1 ring-white/20">
+        <span class="text-3xl drop-shadow-[0_3px_6px_rgba(0,0,0,0.9)]">${game.icon}</span>
       </div>
     `
   };
@@ -929,31 +1009,27 @@ function renderGamesGrid() {
   grid.innerHTML = filtered.map(g => {
     const art = getGameCardArtwork(g);
     return `
-      <div onclick="openGame('${g.id}')" style="background: ${art.bg};" class="group rounded-2xl border-2 ${art.frame} p-1.5 flex flex-col justify-between aspect-square relative overflow-hidden cursor-pointer active:scale-95 transition-transform duration-150">
-        <!-- Glossy Top Highlight -->
-        <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent pointer-events-none"></div>
+      <div onclick="openGame('${g.id}')" style="background: ${art.bg};" class="group rounded-2xl border-2 ${art.frame} p-1.5 flex flex-col justify-between aspect-square relative overflow-hidden cursor-pointer active:scale-95 hover:-translate-y-0.5 transition-all duration-150">
+        <div class="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent pointer-events-none"></div>
+        <div class="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/15 pointer-events-none"></div>
 
-        <!-- Top Provider & Feature Tag -->
         <div class="flex items-center justify-between gap-1 z-10">
-          <span class="bg-black/65 border border-amber-400/50 text-amber-300 text-[7px] font-black tracking-wider px-1.5 py-0.5 rounded">R66</span>
+          <span class="bg-black/70 border border-amber-400/50 text-amber-300 text-[7px] font-black tracking-wider px-1.5 py-0.5 rounded shadow">R66</span>
           ${g.tag ? `<span class="${art.badge} text-[8px] font-black px-1.5 py-0.5 rounded shadow uppercase">${g.tag}</span>` : ""}
         </div>
 
-        <!-- Custom Layered Artwork -->
         <div class="flex-1 flex items-center justify-center z-10 px-1 my-0.5 group-hover:scale-105 transition-transform">
           ${art.svg}
         </div>
 
-        <!-- 3D Styled Metallic Game Title Plate -->
-        <div class="z-10 w-full rounded-lg bg-gradient-to-b from-[#2a080b]/95 to-black/95 border border-amber-400/45 px-1 py-0.5 text-center shadow-md">
-          <span class="block text-[6.5px] font-extrabold tracking-widest text-amber-300/80 leading-none truncate">${art.titleTop}</span>
+        <div class="z-10 w-full rounded-lg bg-gradient-to-b from-[#33090d]/95 to-black/95 border border-amber-300/50 px-1 py-0.5 text-center shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+          <span class="block text-[6.5px] font-extrabold tracking-widest text-amber-300/85 leading-none truncate">${art.titleTop}</span>
           <span class="block text-[8.5px] font-black text-white leading-tight truncate drop-shadow">${art.titleMain}</span>
         </div>
       </div>
     `;
   }).join("");
 }
-
 
 function getActiveUpiId() {
   const cfg = JSON.parse(localStorage.getItem("royal66_admin_config") || "{}");
