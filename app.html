@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ROYAL66 Gaming Hub</title>
   <link rel="icon" type="image/png" href="images/icon-512.png" />
-<link rel="apple-touch-icon" sizes="512x512" href="images/icon-512.png" />
-  <link rel="icon" type="image/png" href="images/icon-512.png" />
-<link rel="apple-touch-icon" sizes="512x512" href="images/icon-512.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="images/icon-512.png" />
   <link rel="icon" href="data:," />
   <script>
     if (!localStorage.getItem("royal66_token") || !localStorage.getItem("royal66_mobile")) {
@@ -729,5 +727,428 @@
   <script src="js/games_batch3.js"></script>
   <script src="js/games_batch4.js"></script>
   <script src="js/games_batch5.js"></script>
+
+  <script>
+    (function () {
+      const BET_LEVELS = [1000, 700, 500, 400, 300, 200, 100, 50, 20, 10, 8, 5, 3, 2, 1];
+      const MULTIPLIERS = ["EX NUDGE", "500X", "100X", "20X", "10X", "5X", "3X", "2X", "1X"];
+      const SYMBOLS = [
+        { id: "ruby", label: "💎", color: "#fb7185", weight: 24 },
+        { id: "emerald", label: "💚", color: "#34d399", weight: 22 },
+        { id: "sapphire", label: "💙", color: "#38bdf8", weight: 20 },
+        { id: "A", label: "A", color: "#facc15", weight: 10 },
+        { id: "K", label: "K", color: "#fbbf24", weight: 9 },
+        { id: "Q", label: "Q", color: "#f59e0b", weight: 8 },
+        { id: "J", label: "J", color: "#fde047", weight: 7 }
+      ];
+
+      let fgState = {
+        active: false,
+        bet: 10,
+        extraBet: "OFF",
+        turbo: false,
+        auto: false,
+        spinning: false,
+        lastWin: 0,
+        activeMult: "500X",
+        grid: [],
+        highWinMode: true
+      };
+
+      let fgTimer = null;
+
+      function randSym(forceId = null) {
+        if (forceId) return SYMBOLS.find(s => s.id === forceId) || SYMBOLS[0];
+        const total = SYMBOLS.reduce((sum, s) => sum + s.weight, 0);
+        let r = Math.random() * total;
+        for (const s of SYMBOLS) {
+          r -= s.weight;
+          if (r <= 0) return s;
+        }
+        return SYMBOLS[0];
+      }
+
+      function buildGrid(winMiddleId = null) {
+        return [0, 1, 2].map(r =>
+          [0, 1, 2].map(c => (winMiddleId && r === 1 ? randSym(winMiddleId) : randSym()))
+        );
+      }
+
+      function effectiveBet() {
+        if (fgState.extraBet === "1.5X") return +(fgState.bet * 1.5).toFixed(2);
+        if (fgState.extraBet === "8X") return +(fgState.bet * 8).toFixed(2);
+        return fgState.bet;
+      }
+
+      function multNumber(label) {
+        if (label === "EX NUDGE") return 15;
+        const n = parseFloat(String(label).replace("X", ""));
+        return Number.isFinite(n) && n > 0 ? n : 1;
+      }
+
+      function pickBoostedMult() {
+        const list = fgState.extraBet === "8X"
+          ? ["500X", "100X", "20X", "10X"]
+          : fgState.extraBet === "1.5X"
+            ? ["100X", "20X", "10X", "5X", "3X"]
+            : ["20X", "10X", "5X", "3X", "2X", "EX NUDGE"];
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      function ensureFgStyles() {
+        if (document.getElementById("fg500-inline-style")) return;
+        const st = document.createElement("style");
+        st.id = "fg500-inline-style";
+        st.textContent = `
+          #fg500-wrap {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid #f59e0b;
+            background:
+              linear-gradient(180deg, rgba(20,83,45,0.52) 0%, rgba(120,53,15,0.45) 48%, rgba(24,3,6,0.96) 100%),
+              radial-gradient(circle at 50% 20%, #fde68a 0%, #d97706 45%, #240306 100%);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.65);
+          }
+          .fg500-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: rgba(18, 3, 5, 0.78);
+            border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+          }
+          .fg500-main {
+            display: grid;
+            grid-template-columns: 1fr 78px;
+            gap: 8px;
+            padding: 12px;
+            align-items: center;
+          }
+          .fg500-reels {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            padding: 8px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #78350f, #240306);
+            border: 2px solid #fbbf24;
+          }
+          .fg500-tile {
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            background: radial-gradient(circle at 35% 25%, #451a03, #170204);
+            border: 1.5px solid rgba(253, 224, 71, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 900;
+            transition: transform 0.12s ease, border-color 0.15s ease;
+          }
+          .fg500-tile.hit {
+            border-color: #4ade80;
+            box-shadow: 0 0 14px rgba(74, 222, 128, 0.85);
+            transform: scale(1.04);
+          }
+          .fg500-ladder {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 6px 4px;
+            border-radius: 12px;
+            background: rgba(15, 2, 4, 0.88);
+            border: 1.5px solid rgba(251, 191, 36, 0.55);
+          }
+          .fg500-step {
+            font-size: 10px;
+            font-weight: 900;
+            text-align: center;
+            padding: 3px 2px;
+            border-radius: 6px;
+            color: #fde68a;
+            background: rgba(255,255,255,0.04);
+          }
+          .fg500-step.on {
+            background: linear-gradient(90deg, #f59e0b, #fde047);
+            color: #1c0406;
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+          }
+          .fg500-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.6);
+            border-top: 1px solid rgba(251, 191, 36, 0.25);
+            border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+            font-size: 13px;
+            font-weight: 800;
+          }
+          .fg500-panel {
+            padding: 12px;
+            background: rgba(16, 3, 5, 0.94);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+          }
+          .fg500-row {
+            display: flex;
+            gap: 6px;
+            justify-content: space-between;
+          }
+          .fg500-chip-btn {
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            background: #2b0609;
+            color: #fef08a;
+            font-weight: 800;
+            font-size: 11px;
+            padding: 8px 8px;
+            border-radius: 10px;
+            cursor: pointer;
+          }
+          .fg500-chip-btn.active {
+            background: #f59e0b;
+            color: #1c0406;
+          }
+          .fg500-go {
+            width: 100%;
+            padding: 12px;
+            border-radius: 14px;
+            border: 2px solid #fef08a;
+            background: linear-gradient(180deg, #facc15, #d97706);
+            color: #1c0406;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+          }
+          .fg500-go:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+          }
+          .fg500-bet-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 8px;
+            border-radius: 12px;
+            background: #220407;
+            border: 1px solid rgba(251, 191, 36, 0.4);
+          }
+          .fg500-bet-opt {
+            padding: 5px 9px;
+            border-radius: 8px;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            background: #3a070c;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+          }
+          .fg500-bet-opt.sel {
+            background: #22c55e;
+            color: #052e16;
+            border-color: #bbf7d0;
+          }
+        `;
+        document.head.appendChild(st);
+      }
+
+      function paintFg(highlightRow = false) {
+        const reelsEl = document.getElementById("fg500-reels");
+        const ladderEl = document.getElementById("fg500-ladder");
+        const betTxt = document.getElementById("fg500-bet-txt");
+        const winTxt = document.getElementById("fg500-win-txt");
+        const spinGo = document.getElementById("fg500-spin-go");
+        const betBtn = document.getElementById("fg500-bet-btn");
+
+        if (betTxt) betTxt.innerText = `₹${effectiveBet()}`;
+        if (winTxt) winTxt.innerText = `₹${fgState.lastWin.toFixed(2)}`;
+        if (spinGo) spinGo.innerText = `SPIN (₹${effectiveBet()})`;
+        if (betBtn) betBtn.innerText = `Bet ₹${fgState.bet} ▼`;
+
+        if (reelsEl && Array.isArray(fgState.grid)) {
+          reelsEl.innerHTML = fgState.grid.flatMap((row, r) =>
+            row.map(sym => {
+              const hit = highlightRow && r === 1 ? "hit" : "";
+              const isText = ["A", "K", "Q", "J"].includes(sym.id);
+              return `<div class="fg500-tile ${hit}" style="color:${sym.color}">${isText ? `<span>${sym.label}</span>` : sym.label}</div>`;
+            })
+          ).join("");
+        }
+
+        if (ladderEl) {
+          ladderEl.innerHTML = MULTIPLIERS.map(m =>
+            `<div class="fg500-step ${fgState.activeMult === m ? "on" : ""}">${m}</div>`
+          ).join("");
+        }
+      }
+
+      function renderBetSelector() {
+        const box = document.getElementById("fg500-bet-grid");
+        if (!box) return;
+        box.innerHTML = BET_LEVELS.map(v =>
+          `<button type="button" onclick="window.__setFgBet(${v})" class="fg500-bet-opt ${fgState.bet === v ? "sel" : ""}">₹${v}</button>`
+        ).join("");
+      }
+
+      window.__setFgBet = function (v) {
+        if (fgState.spinning) return;
+        fgState.bet = v;
+        const grid = document.getElementById("fg500-bet-grid");
+        if (grid) grid.classList.add("hidden");
+        renderBetSelector();
+        paintFg(false);
+      };
+
+      async function spinFortune500() {
+        if (fgState.spinning || !window.RoyalEngine) return;
+        const wager = effectiveBet();
+        if (!RoyalEngine.placeBet(wager)) {
+          fgState.auto = false;
+          return;
+        }
+
+        fgState.spinning = true;
+        fgState.lastWin = 0;
+        const goBtn = document.getElementById("fg500-spin-go");
+        if (goBtn) goBtn.disabled = true;
+
+        const steps = fgState.turbo ? 5 : 10;
+        const delay = fgState.turbo ? 55 : 95;
+
+        for (let i = 0; i < steps; i++) {
+          fgState.grid = buildGrid(null);
+          fgState.activeMult = MULTIPLIERS[i % MULTIPLIERS.length];
+          paintFg(false);
+          await new Promise(res => setTimeout(res, delay));
+        }
+
+        const engineResult = RoyalEngine.decideOutcome(wager, { minMult: 2.0, maxMult: 20.0 });
+        const won = fgState.highWinMode ? (Math.random() < 0.78 || engineResult.isWin) : engineResult.isWin;
+
+        if (won) {
+          const pickedLabel = pickBoostedMult();
+          const multVal = multNumber(pickedLabel);
+          const sym = randSym(Math.random() < 0.65 ? "ruby" : "emerald");
+          fgState.activeMult = pickedLabel;
+          fgState.grid = buildGrid(sym.id);
+
+          const payout = Math.max(+(wager * 2).toFixed(2), +(wager * multVal * 0.45).toFixed(2));
+          fgState.lastWin = payout;
+          paintFg(true);
+          RoyalEngine.creditWin(payout, "Fortune Gems 500", payout >= wager * 5);
+        } else {
+          fgState.activeMult = "1X";
+          fgState.grid = buildGrid(null);
+          fgState.lastWin = 0;
+          paintFg(false);
+        }
+
+        fgState.spinning = false;
+        if (goBtn) goBtn.disabled = false;
+
+        if (fgState.auto) {
+          fgTimer = setTimeout(() => {
+            if (fgState.auto && fgState.active) spinFortune500();
+          }, fgState.turbo ? 350 : 750);
+        }
+      }
+
+      const prevMount = window.mountRoyalGame;
+      const prevCleanup = window.cleanupRoyalGame;
+
+      window.mountRoyalGame = function (gameId) {
+        if (gameId !== "fortunegems") {
+          fgState.active = false;
+          if (typeof prevMount === "function") return prevMount(gameId);
+          return;
+        }
+
+        ensureFgStyles();
+        const canvas = document.getElementById("stage-game-canvas");
+        if (!canvas) return;
+
+        fgState.active = true;
+        fgState.bet = 10;
+        fgState.extraBet = "OFF";
+        fgState.lastWin = 0;
+        fgState.activeMult = "500X";
+        fgState.grid = buildGrid("ruby");
+
+        canvas.innerHTML = `
+          <div id="fg500-wrap">
+            <div class="fg500-head">
+              <div>
+                <div class="text-sm font-black text-amber-300 tracking-wide">FORTUNE GEMS 500</div>
+                <div class="text-[10px] text-amber-200/80">Default Bet ₹10 • High Win Mode ON</div>
+              </div>
+              <span class="bg-black/60 border border-amber-400/50 text-amber-300 text-[10px] font-black px-2.5 py-1 rounded-full">500X</span>
+            </div>
+
+            <div class="fg500-main">
+              <div id="fg500-reels" class="fg500-reels"></div>
+              <div id="fg500-ladder" class="fg500-ladder"></div>
+            </div>
+
+            <div class="fg500-bar">
+              <div>BET: <span id="fg500-bet-txt" class="text-amber-300">₹10</span></div>
+              <div>WIN: <span id="fg500-win-txt" class="text-emerald-400">₹0.00</span></div>
+            </div>
+
+            <div class="fg500-panel">
+              <div id="fg500-bet-grid" class="fg500-bet-grid hidden"></div>
+              <div class="fg500-row">
+                <button type="button" id="fg500-extra-btn" class="fg500-chip-btn">Extra: OFF</button>
+                <button type="button" id="fg500-bet-btn" class="fg500-chip-btn">Bet ₹10 ▼</button>
+                <button type="button" id="fg500-turbo-btn" class="fg500-chip-btn">⚡ Turbo</button>
+                <button type="button" id="fg500-auto-btn" class="fg500-chip-btn">🔁 Auto</button>
+              </div>
+              <button type="button" id="fg500-spin-go" class="fg500-go">SPIN (₹10)</button>
+            </div>
+          </div>
+        `;
+
+        renderBetSelector();
+        paintFg(false);
+
+        document.getElementById("fg500-extra-btn").onclick = () => {
+          if (fgState.spinning) return;
+          fgState.extraBet = fgState.extraBet === "OFF" ? "1.5X" : (fgState.extraBet === "1.5X" ? "8X" : "OFF");
+          const b = document.getElementById("fg500-extra-btn");
+          b.innerText = `Extra: ${fgState.extraBet}`;
+          b.classList.toggle("active", fgState.extraBet !== "OFF");
+          paintFg(false);
+        };
+
+        document.getElementById("fg500-bet-btn").onclick = () => {
+          document.getElementById("fg500-bet-grid").classList.toggle("hidden");
+        };
+
+        document.getElementById("fg500-turbo-btn").onclick = () => {
+          fgState.turbo = !fgState.turbo;
+          document.getElementById("fg500-turbo-btn").classList.toggle("active", fgState.turbo);
+        };
+
+        document.getElementById("fg500-auto-btn").onclick = () => {
+          fgState.auto = !fgState.auto;
+          document.getElementById("fg500-auto-btn").classList.toggle("active", fgState.auto);
+          if (fgState.auto && !fgState.spinning) spinFortune500();
+        };
+
+        document.getElementById("fg500-spin-go").onclick = spinFortune500;
+      };
+
+      window.cleanupRoyalGame = function () {
+        fgState.active = false;
+        fgState.auto = false;
+        fgState.spinning = false;
+        if (fgTimer) {
+          clearTimeout(fgTimer);
+          fgTimer = null;
+        }
+        if (typeof prevCleanup === "function") return prevCleanup();
+      };
+    })();
+  </script>
 </body>
 </html>
