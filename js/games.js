@@ -121,11 +121,44 @@ window.mountRoyalGame = function (gameId) {
 };
 
 // ==================== 1. FORTUNE GEMS 500 ====================
-function renderFortuneGems(el) {
-  const SYMBOLS = [
-    { icon: "💎" }, { icon: "🦅" }, { icon: "👑" },
-    { icon: "🔮" }, { icon: "🧧" }, { icon: "🪙" }
-  ];
+function getGameVisualMeta(game) {
+  const catStyle = {
+    CRASH: { badgeBg: "bg-rose-500 text-white", ring: "ring-1 ring-rose-300/40", corner: "⚡" },
+    SLOT:  { badgeBg: "bg-amber-400 text-[#240406]", ring: "ring-1 ring-amber-200/50", corner: "👑" },
+    CARDS: { badgeBg: "bg-emerald-400 text-[#052e16]", ring: "ring-1 ring-emerald-200/50", corner: "♠️" },
+    HOT:   { badgeBg: "bg-orange-400 text-[#240406]", ring: "ring-1 ring-orange-200/50", corner: "🔥" }
+  };
+  const primaryCat = Array.isArray(game.cat) ? (game.cat.find(c => c !== "HOT") || game.cat[0] || "HOT") : "HOT";
+  return catStyle[primaryCat] || catStyle.HOT;
+}
+
+function renderGamesGrid() {
+  const grid = document.getElementById("games-grid");
+  if (!grid) return;
+  const filtered = GAMES_LIST.filter(g => Array.isArray(g.cat) && g.cat.includes(currentCategory));
+
+  grid.innerHTML = filtered.map(g => {
+    const meta = getGameVisualMeta(g);
+    return `
+      <div onclick="openGame('${g.id}')" class="group rounded-2xl bg-gradient-to-b ${g.color || "from-amber-600 to-red-950"} border border-amber-400/50 ${meta.ring} p-1.5 flex flex-col justify-between aspect-square relative overflow-hidden cursor-pointer active:scale-95 transition shadow-lg">
+        <div class="flex items-center justify-between gap-1 z-10">
+          <span class="text-[11px] bg-black/45 px-1.5 py-0.5 rounded-md border border-white/15">${meta.corner}</span>
+          ${g.tag ? `<span class="${meta.badgeBg} text-[8px] font-black px-1.5 py-0.5 rounded-md shadow">${g.tag}</span>` : ""}
+        </div>
+
+        <div class="flex-1 flex flex-col items-center justify-center z-10 my-0.5">
+          <div class="w-11 h-11 rounded-2xl bg-black/35 border border-amber-300/45 flex items-center justify-center text-2xl shadow-inner group-hover:scale-105 transition">
+            ${g.icon}
+          </div>
+        </div>
+
+        <p class="z-10 text-[9px] font-black text-center text-amber-100 leading-tight truncate w-full bg-black/65 border border-amber-400/20 py-1 px-1 rounded-lg">
+          ${g.name}
+        </p>
+      </div>
+    `;
+  }).join("");
+}
   const MULTS = ["1x", "2x", "3x", "5x", "10x", "15x", "100x", "500x"];
 
   let exMode = false;
